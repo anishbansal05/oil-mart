@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraOil Mart - Pure & Organic Edible Oils</title>
+  <!-- Google Fonts & Styles -->
+  <link rel="stylesheet" href="index.css">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- React & Babel CDNs -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+
+  <div id="root"></div>
+
+  <!-- React Application Core -->
+  <script type="text/babel">
+    const { useState, useEffect, createContext, useContext, useRef } = React;
+
+    // --- 1. DUAL ENGINE CLIENT UTILS ---
+    const API_URL = 'http://localhost:5000/api';
+    
+    // Default seed products to populate local fallback database
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: 'Premium Cold-Pressed Mustard Oil', description: '100% pure, unrefined mustard oil extracted from high-quality mustard seeds using traditional wood-pressing methods. Perfect for traditional Indian cooking and pickles.', price: 199.00, stock: 50, image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&auto=format&fit=crop&q=60', volume_liters: 1.00, category: 'Mustard' },
+      { id: 2, name: 'Organic Kachi Ghani Mustard Oil (5L)', description: 'Kachi Ghani cold-pressed mustard oil in a convenient 5L value pack. Extremely pungent, vitamin-enriched, and loaded with healthy heart fats.', price: 949.00, stock: 30, image_url: 'https://images.unsplash.com/photo-1547514701-42782101795e?w=500&auto=format&fit=crop&q=60', volume_liters: 5.00, category: 'Mustard' },
+      { id: 3, name: 'Commercial Grade Mustard Oil Tin (15L)', description: 'Heavy-duty 15-liter tin of premium pure mustard oil designed for large families, commercial kitchens, and festive preparations.', price: 2799.00, stock: 15, image_url: 'https://images.unsplash.com/photo-1608686207856-001b95cf60ca?w=500&auto=format&fit=crop&q=60', volume_liters: 15.00, category: 'Mustard' },
+      { id: 4, name: 'Extra Virgin Olive Oil (First Press)', description: 'Imported extra virgin olive oil from sun-drenched Mediterranean olive groves. Rich in oleic acid and antioxidants. Ideal for salads and gourmet drizzles.', price: 799.00, stock: 40, image_url: 'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?w=500&auto=format&fit=crop&q=60', volume_liters: 1.00, category: 'Olive' },
+      { id: 5, name: 'Pure Olive Cooking Oil (Subtle)', description: 'Refined olive oil blended with virgin olive oil to create a high smoke point, neutral-taste cooking oil. Perfect for everyday frying and baking.', price: 649.00, stock: 25, image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&auto=format&fit=crop&q=60', volume_liters: 1.00, category: 'Olive' },
+      { id: 6, name: 'Mediterranean Extra Virgin Olive Oil (5L)', description: 'A magnificent 5-liter value can of our finest cold-pressed extra virgin olive oil. Rich golden-green hue.', price: 3799.00, stock: 10, image_url: 'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?w=500&auto=format&fit=crop&q=60', volume_liters: 5.00, category: 'Olive' },
+      { id: 7, name: 'Pure Cold-Pressed Virgin Coconut Oil', description: '100% organic, raw, virgin coconut oil. Extracted from fresh coconut meat. Highly stable and rich in medium-chain triglycerides (MCTs).', price: 349.00, stock: 60, image_url: 'https://images.unsplash.com/photo-1622484211148-716598e04141?w=500&auto=format&fit=crop&q=60', volume_liters: 1.00, category: 'Coconut' },
+      { id: 8, name: 'Traditional Wood-Pressed Coconut Oil (5L)', description: 'Traditional coconut oil wood-pressed from premium sun-dried copra. Incredibly heat-stable and aromatic.', price: 1599.00, stock: 20, image_url: 'https://images.unsplash.com/photo-1547514701-42782101795e?w=500&auto=format&fit=crop&q=60', volume_liters: 5.00, category: 'Coconut' },
+      { id: 9, name: 'Premium Refined Sunflower Cooking Oil', description: 'Light, healthy, and highly refined sunflower oil rich in Vitamin A, D, and E. Neutral taste and extremely high smoke point.', price: 159.00, stock: 100, image_url: 'https://images.unsplash.com/photo-1589135799982-f728fa547071?w=500&auto=format&fit=crop&q=60', volume_liters: 1.00, category: 'Sunflower' },
+      { id: 10, name: 'Refined Sunflower Oil Smart Canister (5L)', description: 'Everyday value pack of refined sunflower oil. Packed in a sturdy, easy-pour canister. Keeps your cholesterol low.', price: 749.00, stock: 45, image_url: 'https://images.unsplash.com/photo-1589135799982-f728fa547071?w=500&auto=format&fit=crop&q=60', volume_liters: 5.00, category: 'Sunflower' },
+      { id: 11, name: 'Wood-Pressed Organic Groundnut Oil', description: 'Cold-pressed from premium, hand-selected peanuts using traditional wooden ghani. Incredibly rich in nutty aroma and Vitamin E.', price: 289.00, stock: 35, image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&auto=format&fit=crop&q=60', volume_liters: 1.00, category: 'Groundnut' },
+      { id: 12, name: 'Pure Groundnut Oil Double-Filtered (5L)', description: 'Double-filtered groundnut oil designed for healthy everyday deep frying. Free from chemicals and trans fats.', price: 1299.00, stock: 25, image_url: 'https://images.unsplash.com/photo-1547514701-42782101795e?w=500&auto=format&fit=crop&q=60', volume_liters: 5.00, category: 'Groundnut' }
+    ];
+
+    // Initialize LocalStorage structures if empty
+    const initLocalStorageDb = () => {
+      if (!localStorage.getItem('ao_products')) {
+        localStorage.setItem('ao_products', JSON.stringify(DEFAULT_PRODUCTS));
+      }
+      if (!localStorage.getItem('ao_users')) {
+        // Pre-seeded Admin and Buyer
+        localStorage.setItem('ao_users', JSON.stringify([
+          { id: 1, name: 'AuraOil Admin', email: 'admin@auraoil.com', role: 'admin', password: 'admin' },
+          { id: 2, name: 'John Doe', email: 'buyer@gmail.com', role: 'buyer', password: 'buyer' }
+        ]));
+      }
+      if (!localStorage.getItem('ao_cart')) localStorage.setItem('ao_cart', JSON.stringify([]));
+      if (!localStorage.getItem('ao_orders')) localStorage.setItem('ao_orders', JSON.stringify([]));
+    };
+
+    // --- 2. GLOBAL APP CONTEXT & PROVIDER ---
+    const AppContext = createContext();
+
+    const AppProvider = ({ children }) => {
+      const [offlineMode, setOfflineMode] = useState(true);
+      const [user, setUser] = useState(null);
+      const [products, setProducts] = useState([]);
+      const [cart, setCart] = useState([]);
+      const [orders, setOrders] = useState([]);
+      const [adminOrders, setAdminOrders] = useState([]);
+      const [view, setView] = useState('home'); // home, auth, cart, checkout, orders, admin
+      const [cartOpen, setCartOpen] = useState(false);
+      const [selectedProduct, setSelectedProduct] = useState(null);
+      const [toasts, setToasts] = useState([]);
+      const [stats, setStats] = useState({
+        totalRevenue: 0,
+        totalOrders: 0,
+        pendingOrders: 0,
+        completedOrders: 0,
+        totalUsers: 0,
+        lowStockCount: 0,
+        lowStockAlerts: []
+      });
+
+      // Filter settings
+      const [filters, setFilters] = useState({
+        category: 'All',
+        q: '',
+        sortBy: 'default',
+        volume: 'All'
+      });
+
+      const showToast = (message, type = 'info') => {
+        const id = Date.now();
+        setToasts(prev => [...prev, { id, message, type }]);
+        setTimeout(() => {
+          setToasts(prev => prev.filter(t => t.id !== id));
+        }, 3000);
+      };
+
+      // Probe backend health to set online/offline client engine
+      const probeAPI = async () => {
+        try {
+          const res = await fetch(`${API_URL}/health`);
+          if (res.ok) {
+            console.log('Backend connected! Running in API Mode.');
+            setOfflineMode(false);
+            return false;
+          }
+        } catch (e) {
+          console.warn('Backend unavailable. Running in Local Storage simulation mode.');
+        }
+        setOfflineMode(true);
+        initLocalStorageDb();
+        return true;
+      };
+
+      useEffect(() => {
+        const setup = async () => {
+          const isOffline = await probeAPI();
+          
+          // Load active user session
+          const savedToken = localStorage.getItem('ao_token');
+          const savedUser = localStorage.getItem('ao_user');
+          if (savedUser) {
+            setUser(JSON.parse(savedUser));
+          }
+
+          loadInitialData(isOffline);
+        };
+        setup();
+      }, []);
+
+      // Load products, cart, and orders
+      const loadInitialData = async (isOff = offlineMode) => {
+        if (isOff) {
+          // 1. Fallback Offline Load
+          const localProds = JSON.parse(localStorage.getItem('ao_products'));
+          setProducts(localProds);
+
+          const savedUser = localStorage.getItem('ao_user');
+          if (savedUser) {
+            const parsedUser = JSON.parse(savedUser);
+            // Load cart
+            const localCart = JSON.parse(localStorage.getItem('ao_cart')) || [];
+            const userCart = localCart.filter(item => item.user_id === parsedUser.id).map(item => {
+              const pDetails = localProds.find(p => p.id === item.product_id);
+              return { ...item, ...pDetails };
+            });
+            setCart(userCart);
+
+            // Load buyer orders
+            const localOrders = JSON.parse(localStorage.getItem('ao_orders')) || [];
+            const userOrders = localOrders.filter(o => o.user_id === parsedUser.id);
+            setOrders(userOrders);
+
+            // Load admin settings
+            if (parsedUser.role === 'admin') {
+              setAdminOrders(localOrders);
+              calculateStats(localProds, localOrders);
+            }
+          }
+        } else {
+          // 2. Live API Mode
+          try {
+            const prodRes = await fetch(`${API_URL}/products`);
+            if (prodRes.ok) {
+              const data = await prodRes.json();
+              setProducts(data);
+            }
+
+            const token = localStorage.getItem('ao_token');
+            if (token) {
+              // Load cart
+              const cartRes = await fetch(`${API_URL}/cart`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+              });
+              if (cartRes.ok) setCart(await cartRes.json());
+
+              // Load buyer orders
+              const ordersRes = await fetch(`${API_URL}/orders`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+              });
+              if (ordersRes.ok) setOrders(await ordersRes.json());
+
+              // Load Admin details if admin
+              const parsedUser = JSON.parse(localStorage.getItem('ao_user'));
+              if (parsedUser && parsedUser.role === 'admin') {
+                const aOrdersRes = await fetch(`${API_URL}/admin/orders`, {
+                  headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (aOrdersRes.ok) setAdminOrders(await aOrdersRes.json());
+
+                const statsRes = await fetch(`${API_URL}/admin/stats`, {
+                  headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (statsRes.ok) setStats(await statsRes.json());
+              }
+            }
+          } catch (err) {
+            console.error('Error loading initial API data:', err);
+            showToast('Connection to server lost. Running offline.', 'error');
+            setOfflineMode(true);
+            initLocalStorageDb();
+          }
+        }
+      };
+
+      // Recalculate Admin Stats Offline
+      const calculateStats = (prods, ords) => {
+        let revenue = 0;
+        let pending = 0;
+        let completed = 0;
+        const lowStock = prods.filter(p => p.stock < 10);
+
+        ords.forEach(o => {
+          if (o.status !== 'Cancelled') revenue += parseFloat(o.total_amount);
+          if (o.status === 'Pending' || o.status === 'Processing' || o.status === 'Shipped') pending++;
+          if (o.status === 'Delivered') completed++;
+        });
+
+        const buyersCount = JSON.parse(localStorage.getItem('ao_users')).filter(u => u.role === 'buyer').length;
+
+        setStats({
+          totalRevenue: parseFloat(revenue.toFixed(2)),
+          totalOrders: ords.length,
+          pendingOrders: pending,
+          completedOrders: completed,
+          totalUsers: buyersCount,
+          lowStockCount: lowStock.length,
+          lowStockAlerts: lowStock.map(p => ({ id: p.id, name: p.name, stock: p.stock, category: p.category }))
+        });
+      };
+
+      // --- USER AUTHENTICATION ACTIONS ---
+      const login = async (email, password) => {
+        if (offlineMode) {
+          // Offline Simulation
+          const usersList = JSON.parse(localStorage.getItem('ao_users'));
+          const found = usersList.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+          
+          if (!found) {
+            showToast('Invalid email or password.', 'error');
+            return false;
+          }
+
+          const authUser = { id: found.id, name: found.name, email: found.email, role: found.role };
+          setUser(authUser);
+          localStorage.setItem('ao_user', JSON.stringify(authUser));
+          localStorage.setItem('ao_token', 'offline_simulated_token_' + found.id);
+          
+          showToast(`Welcome back, ${found.name}!`, 'success');
+          setView('home');
+          
+          // Trigger data reload for logged-in user
+          setTimeout(() => { loadInitialData(true); }, 100);
+          return true;
+        } else {
+          // Live API Mode
+          try {
+            const res = await fetch(`${API_URL}/auth/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              showToast(data.error || 'Login failed.', 'error');
+              return false;
+            }
+
+            setUser(data.user);
+            localStorage.setItem('ao_token', data.token);
+            localStorage.setItem('ao_user', JSON.stringify(data.user));
+            showToast(`Welcome back, ${data.user.name}!`, 'success');
+            setView('home');
+            loadInitialData(false);
+            return true;
+          } catch (err) {
+            showToast('API Server unreachable.', 'error');
+            return false;
+          }
+        }
+      };
+
+      const register = async (name, email, password, role = 'buyer') => {
+        if (offlineMode) {
+          const usersList = JSON.parse(localStorage.getItem('ao_users'));
+          if (usersList.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+            showToast('An account with this email already exists.', 'error');
+            return false;
+          }
+
+          const newUserObj = {
+            id: usersList.length + 1,
+            name,
+            email,
+            password,
+            role
+          };
+          usersList.push(newUserObj);
+          localStorage.setItem('ao_users', JSON.stringify(usersList));
+
+          // Log in automatically
+          const authUser = { id: newUserObj.id, name: newUserObj.name, email: newUserObj.email, role: newUserObj.role };
+          setUser(authUser);
+          localStorage.setItem('ao_user', JSON.stringify(authUser));
+          localStorage.setItem('ao_token', 'offline_simulated_token_' + newUserObj.id);
+
+          showToast('Account registered successfully!', 'success');
+          setView('home');
+          setTimeout(() => { loadInitialData(true); }, 100);
+          return true;
+        } else {
+          try {
+            const res = await fetch(`${API_URL}/auth/register`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, email, password, role })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              showToast(data.error || 'Registration failed.', 'error');
+              return false;
+            }
+
+            setUser(data.user);
+            localStorage.setItem('ao_token', data.token);
+            localStorage.setItem('ao_user', JSON.stringify(data.user));
+            showToast('Registration successful!', 'success');
+            setView('home');
+            loadInitialData(false);
+            return true;
+          } catch (err) {
+            showToast('API Server unreachable.', 'error');
+            return false;
+          }
+        }
+      };
+
+      const logout = () => {
+        localStorage.removeItem('ao_token');
+        localStorage.removeItem('ao_user');
+        setUser(null);
+        setCart([]);
+        setOrders([]);
+        setView('home');
+        showToast('Logged out successfully.', 'info');
+      };
+
+      // --- CART INTERACTIONS ---
+      const addToCart = async (productId, quantity = 1) => {
+        if (!user) {
+          setView('auth');
+          showToast('Please login to purchase products.', 'info');
+          return;
+        }
+
+        if (offlineMode) {
+          const prods = JSON.parse(localStorage.getItem('ao_products'));
+          const p = prods.find(prod => prod.id === productId);
+          if (!p) return;
+
+          if (p.stock < quantity) {
+            showToast(`Only ${p.stock} bottles of ${p.name} available.`, 'warning');
+            return;
+          }
+
+          const localCart = JSON.parse(localStorage.getItem('ao_cart')) || [];
+          const existing = localCart.find(item => item.user_id === user.id && item.product_id === productId);
+
+          if (existing) {
+            if (p.stock < existing.quantity + quantity) {
+              showToast(`Only ${p.stock} units available in stock.`, 'warning');
+              return;
+            }
+            existing.quantity += quantity;
+          } else {
+            localCart.push({ id: localCart.length + 1, user_id: user.id, product_id: productId, quantity });
+          }
+
+          localStorage.setItem('ao_cart', JSON.stringify(localCart));
+          showToast('Added to cart!', 'success');
+          loadInitialData(true);
+        } else {
+          try {
+            const token = localStorage.getItem('ao_token');
+            const res = await fetch(`${API_URL}/cart`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({ product_id: productId, quantity })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              showToast(data.error || 'Could not add to cart.', 'error');
+              return;
+            }
+            showToast('Added to cart!', 'success');
+            loadInitialData(false);
+          } catch (err) {
+            showToast('Server error adding to cart.', 'error');
+          }
+        }
+      };
+
+      const updateCartQty = async (cartItemId, newQty) => {
+        if (newQty <= 0) {
+          removeFromCart(cartItemId);
+          return;
+        }
+
+        if (offlineMode) {
+          const localCart = JSON.parse(localStorage.getItem('ao_cart')) || [];
+          const item = localCart.find(c => c.id === cartItemId);
+          if (!item) return;
+
+          const prods = JSON.parse(localStorage.getItem('ao_products'));
+          const p = prods.find(prod => prod.id === item.product_id);
+          if (p.stock < newQty) {
+            showToast(`Only ${p.stock} units available in stock.`, 'warning');
+            return;
+          }
+
+          item.quantity = newQty;
+          localStorage.setItem('ao_cart', JSON.stringify(localCart));
+          loadInitialData(true);
+        } else {
+          try {
+            const token = localStorage.getItem('ao_token');
+            const res = await fetch(`${API_URL}/cart/${cartItemId}`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({ quantity: newQty })
+            });
+            if (!res.ok) {
+              const data = await res.json();
+              showToast(data.error || 'Failed to update quantity.', 'error');
+              return;
+            }
+            loadInitialData(false);
+          } catch (err) {
+            showToast('Error updating quantity.', 'error');
+          }
+        }
+      };
+
+      const removeFromCart = async (cartItemId) => {
+        if (offlineMode) {
+          let localCart = JSON.parse(localStorage.getItem('ao_cart')) || [];
+          localCart = localCart.filter(c => c.id !== cartItemId);
+          localStorage.setItem('ao_cart', JSON.stringify(localCart));
+          showToast('Item removed from cart.', 'info');
+          loadInitialData(true);
+        } else {
+          try {
+            const token = localStorage.getItem('ao_token');
+            const res = await fetch(`${API_URL}/cart/${cartItemId}`, {
+              method: 'DELETE',
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+              showToast('Item removed from cart.', 'info');
+              loadInitialData(false);
+            }
+          } catch (err) {
+            showToast('Error removing cart item.', 'error');
+          }
+        }
+      };
+
+      // --- CHECKOUT & ORDERING ---
+      const placeOrder = async (shippingAddress, paymentMethod) => {
+        if (offlineMode) {
+          const localCart = JSON.parse(localStorage.getItem('ao_cart')) || [];
+          const userItems = localCart.filter(c => c.user_id === user.id);
+          
+          if (userItems.length === 0) {
+            showToast('Cart is empty.', 'error');
+            return false;
+          }
+
+          const prods = JSON.parse(localStorage.getItem('ao_products'));
+          
+          // Verify stock
+          for (const item of userItems) {
+            const p = prods.find(prod => prod.id === item.product_id);
+            if (p.stock < item.quantity) {
+              showToast(`Insufficient stock for ${p.name}.`, 'error');
+              return false;
+            }
+          }
+
+          // Calculate total
+          let total = 0;
+          const orderItemsList = [];
+          userItems.forEach(item => {
+            const p = prods.find(prod => prod.id === item.product_id);
+            total += p.price * item.quantity;
+            
+            // Subtract stock
+            p.stock -= item.quantity;
+
+            orderItemsList.push({
+              id: orderItemsList.length + 1,
+              product_id: p.id,
+              name: p.name,
+              price_per_unit: p.price,
+              quantity: item.quantity,
+              image_url: p.image_url,
+              volume_liters: p.volume_liters
+            });
+          });
+
+          const localOrders = JSON.parse(localStorage.getItem('ao_orders')) || [];
+          const newOrder = {
+            id: localOrders.length ? Math.max(...localOrders.map(o => o.id)) + 1 : 1001,
+            user_id: user.id,
+            buyer_name: user.name,
+            buyer_email: user.email,
+            status: 'Pending',
+            total_amount: parseFloat(total.toFixed(2)),
+            shipping_address: shippingAddress,
+            payment_method: paymentMethod,
+            created_at: new Date().toISOString(),
+            items: orderItemsList
+          };
+
+          localOrders.push(newOrder);
+          
+          // Clear cart, update products & orders in LocalStorage
+          const remainingCart = localCart.filter(c => c.user_id !== user.id);
+          localStorage.setItem('ao_cart', JSON.stringify(remainingCart));
+          localStorage.setItem('ao_products', JSON.stringify(prods));
+          localStorage.setItem('ao_orders', JSON.stringify(localOrders));
+
+          showToast('Order placed successfully!', 'success');
+          setView('orders');
+          loadInitialData(true);
+          return true;
+        } else {
+          try {
+            const token = localStorage.getItem('ao_token');
+            const res = await fetch(`${API_URL}/orders`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({ shipping_address: shippingAddress, payment_method: paymentMethod })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              showToast(data.error || 'Failed to place order.', 'error');
+              return false;
+            }
+            showToast('Order placed successfully!', 'success');
+            setView('orders');
+            loadInitialData(false);
+            return true;
+          } catch (err) {
+            showToast('Server error placing order.', 'error');
+            return false;
+          }
+        }
+      };
+
+      // --- ADMIN CONTROLS (SELLER) ---
+      const addProduct = async (prodData) => {
+        if (offlineMode) {
+          const prods = JSON.parse(localStorage.getItem('ao_products'));
+          const newProd = {
+            id: prods.length ? Math.max(...prods.map(p => p.id)) + 1 : 1,
+            name: prodData.name,
+            description: prodData.description,
+            price: parseFloat(prodData.price),
+            stock: parseInt(prodData.stock),
+            image_url: prodData.image_url || 'https://images.unsplash.com/photo-1547514701-42782101795e?w=500&auto=format&fit=crop&q=60',
+            volume_liters: parseFloat(prodData.volume_liters),
+            category: prodData.category,
+            created_at: new Date().toISOString()
+          };
+          prods.push(newProd);
+          localStorage.setItem('ao_products', JSON.stringify(prods));
+          showToast('Product listed successfully!', 'success');
+          loadInitialData(true);
+          return true;
+        } else {
+          try {
+            const token = localStorage.getItem('ao_token');
+            const res = await fetch(`${API_URL}/admin/products`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify(prodData)
+            });
+            if (res.ok) {
+              showToast('Product listed successfully!', 'success');
+              loadInitialData(false);
+              return true;
+            }
+          } catch (err) {
+            showToast('Error listing product.', 'error');
+            return false;
+          }
+        }
+      };
+
+      const updateProduct = async (productId, prodData) => {
+        if (offlineMode) {
+          const prods = JSON.parse(localStorage.getItem('ao_products'));
+          const idx = prods.findIndex(p => p.id === productId);
+          if (idx !== -1) {
+            prods[idx] = {
+              ...prods[idx],
+              name: prodData.name,
+              description: prodData.description,
+              price: parseFloat(prodData.price),
+              stock: parseInt(prodData.stock),
+              image_url: prodData.image_url,
+              volume_liters: parseFloat(prodData.volume_liters),
+              category: prodData.category
+            };
+            localStorage.setItem('ao_products', JSON.stringify(prods));
+            showToast('Product updated successfully!', 'success');
+            loadInitialData(true);
+            return true;
+          }
+          return false;
+        } else {
+          try {
+            const token = localStorage.getItem('ao_token');
+            const res = await fetch(`${API_URL}/admin/products/${productId}`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify(prodData)
+            });
+            if (res.ok) {
+              showToast('Product updated successfully!', 'success');
+              loadInitialData(false);
+              return true;
+            }
+          } catch (err) {
+            showToast('Error updating product.', 'error');
+            return false;
+          }
+        }
+      };
+
+      const deleteProduct = async (productId) => {
+        if (offlineMode) {
+          let prods = JSON.parse(localStorage.getItem('ao_products'));
+          prods = prods.filter(p => p.id !== productId);
+          localStorage.setItem('ao_products', JSON.stringify(prods));
+          showToast('Product listing removed.', 'info');
+          loadInitialData(true);
+        } else {
+          try {
+            const token = localStorage.getItem('ao_token');
+            const res = await fetch(`${API_URL}/admin/products/${productId}`, {
+              method: 'DELETE',
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+              showToast('Product listing removed.', 'info');
+              loadInitialData(false);
+            }
+          } catch (err) {
+            showToast('Error removing product.', 'error');
+          }
+        }
+      };
+
+      const updateOrderStatus = async (orderId, status) => {
+        if (offlineMode) {
+          const localOrders = JSON.parse(localStorage.getItem('ao_orders')) || [];
+          const order = localOrders.find(o => o.id === orderId);
+          if (order) {
+            order.status = status;
+            localStorage.setItem('ao_orders', JSON.stringify(localOrders));
+            showToast(`Order status updated to "${status}".`, 'success');
+            loadInitialData(true);
+            return true;
+          }
+          return false;
+        } else {
+          try {
+            const token = localStorage.getItem('ao_token');
+            const res = await fetch(`${API_URL}/admin/orders/${orderId}`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({ status })
+            });
+            if (res.ok) {
+              showToast(`Order status updated to "${status}".`, 'success');
+              loadInitialData(false);
+              return true;
+            }
+          } catch (err) {
+            showToast('Error updating order status.', 'error');
+            return false;
+          }
+        }
+      };
+
+      return (
+        <AppContext.Provider value={{
+          offlineMode,
+          user,
+          products,
+          cart,
+          orders,
+          adminOrders,
+          view,
+          setView,
+          cartOpen,
+          setCartOpen,
+          selectedProduct,
+          setSelectedProduct,
+          toasts,
+          showToast,
+          stats,
+          filters,
+          setFilters,
+          login,
+          register,
+          logout,
+          addToCart,
+          updateCartQty,
+          removeFromCart,
+          placeOrder,
+          addProduct,
+          updateProduct,
+          deleteProduct,
+          updateOrderStatus,
+          probeAPI
+        }}>
+          {children}
+        </AppContext.Provider>
+      );
+    };
+
+    const useApp = () => useContext(AppContext);
+
+    // --- 3. FRONTEND COMPONENTS ---
+
+    // Toast Alerts Container
+    const ToastContainer = () => {
+      const { toasts } = useApp();
+      return (
+        <div className="toast-container">
+          {toasts.map(t => (
+            <div key={t.id} className={`toast ${t.type}`}>
+              <i className={
+                t.type === 'success' ? 'fa-solid fa-circle-check' :
+                t.type === 'error' ? 'fa-solid fa-circle-xmark' :
+                t.type === 'warning' ? 'fa-solid fa-triangle-exclamation' :
+                'fa-solid fa-circle-info'
+              }></i>
+              <span>{t.message}</span>
+            </div>
+          ))}
+        </div>
+      );
+    };
+
+    // Navigation Bar
+    const Navbar = () => {
+      const { user, view, setView, cart, setCartOpen, logout, filters, setFilters, offlineMode, probeAPI, showToast } = useApp();
+      
+      const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+
+      const handleSearchChange = (e) => {
+        setFilters(prev => ({ ...prev, q: e.target.value }));
+        setView('home');
+      };
+
+      const handleQuickSwitch = () => {
+        if (!user) {
+          setView('auth');
+          showToast('Please register/login to switch roles.', 'info');
+          return;
+        }
+        // Force toggling of roles for quick user testing in frontend demo mode!
+        const nextRole = user.role === 'admin' ? 'buyer' : 'admin';
+        const updatedUser = { ...user, role: nextRole };
+        localStorage.setItem('ao_user', JSON.stringify(updatedUser));
+        window.location.reload();
+      };
+
+      return (
+        <>
+          {offlineMode && (
+            <div className="offline-banner">
+              <i className="fa-solid fa-wifi-slash"></i>
+              <span>Offline Demo Mode active (using Client DB).</span>
+              <button 
+                onClick={async () => {
+                  const check = await probeAPI();
+                  if (!check) {
+                    showToast('Connected to live backend successfully!', 'success');
+                    window.location.reload();
+                  } else {
+                    showToast('API server still offline.', 'info');
+                  }
+                }} 
+                style={{
+                  background: 'rgba(0,0,0,0.2)',
+                  border: '1px solid rgba(0,0,0,0.3)',
+                  padding: '2px 8px',
+                  borderRadius: '4px',
+                  fontSize: '11px',
+                  cursor: 'pointer',
+                  marginLeft: '10px',
+                  fontWeight: '700'
+                }}
+              >
+                Retry Server Connect
+              </button>
+            </div>
+          )}
+
+          <nav className="navbar">
+            <div className="container navbar-container">
+              <div className="logo" onClick={() => setView('home')}>
+                <i className="fa-solid fa-droplet logo-droplet"></i>
+                AuraOil<span>Mart</span>
+              </div>
+
+              <div className="nav-search">
+                <i className="fa-solid fa-magnifying-glass"></i>
+                <input 
+                  type="text" 
+                  placeholder="Search pure organic oils..." 
+                  value={filters.q}
+                  onChange={handleSearchChange}
+                />
+              </div>
+
+              <div className="nav-links">
+                <div className={`nav-item ${view === 'home' ? 'active' : ''}`} onClick={() => setView('home')}>
+                  <i className="fa-solid fa-store"></i> Shop
+                </div>
+                
+                {user && (
+                  <div className={`nav-item ${view === 'orders' ? 'active' : ''}`} onClick={() => setView('orders')}>
+                    <i className="fa-solid fa-receipt"></i> Orders
+                  </div>
+                )}
+
+                {user && user.role === 'admin' && (
+                  <div className={`nav-item ${view === 'admin' ? 'active' : ''}`} onClick={() => setView('admin')}>
+                    <i className="fa-solid fa-chart-line"></i> Dashboard
+                  </div>
+                )}
+
+                {user && (
+                  <div className="nav-item nav-badge-container" onClick={() => setCartOpen(true)}>
+                    <i className="fa-solid fa-shopping-cart" style={{ fontSize: '20px' }}></i>
+                    {cartCount > 0 && <span className="nav-badge">{cartCount}</span>}
+                  </div>
+                )}
+
+                {user ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                    <span style={{ color: 'var(--primary)', fontWeight: '600', fontSize: '14px' }}>
+                      <i className="fa-solid fa-circle-user"></i> {user.name} ({user.role === 'admin' ? 'Seller' : 'Buyer'})
+                    </span>
+                    <button className="btn-auth-nav" onClick={logout}>
+                      <i className="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                  </div>
+                ) : (
+                  <button className="btn-auth-nav" onClick={() => setView('auth')}>
+                    <i className="fa-solid fa-user-lock"></i> Login / Register
+                  </button>
+                )}
+
+                {/* Micro role switcher for rapid developer demonstration */}
+                <button 
+                  onClick={handleQuickSwitch}
+                  style={{
+                    padding: '8px 12px',
+                    fontSize: '11px',
+                    borderRadius: '50px',
+                    background: 'rgba(212,175,55,0.1)',
+                    border: '1px solid var(--primary)',
+                    color: 'var(--primary)',
+                    cursor: 'pointer',
+                    fontWeight: '700'
+                  }}
+                  title="Fast switch between Buyer and Seller panels"
+                >
+                  <i className="fa-solid fa-shuffle"></i> Switch Role
+                </button>
+
+                {/* Developer DB Console Link */}
+                <button 
+                  onClick={() => window.open('db-console.html', '_blank')}
+                  style={{
+                    padding: '8px 12px',
+                    fontSize: '11px',
+                    borderRadius: '50px',
+                    background: 'rgba(56, 189, 248, 0.1)',
+                    border: '1px solid #38bdf8',
+                    color: '#38bdf8',
+                    cursor: 'pointer',
+                    fontWeight: '700',
+                    marginLeft: '8px'
+                  }}
+                  title="Launch browser-based SQL Console / Table Explorer"
+                >
+                  <i className="fa-solid fa-database"></i> DB Console
+                </button>
+              </div>
+            </div>
+          </nav>
+        </>
+      );
+    };
+
+    // Product Card Grid Item
+    const ProductCard = ({ product }) => {
+      const { user, addToCart, cart, updateCartQty, setSelectedProduct } = useApp();
+
+      const inCartItem = cart.find(item => item.product_id === product.id);
+
+      return (
+        <div className="product-card">
+          <div className="product-image-container" onClick={() => setSelectedProduct(product)} style={{ cursor: 'pointer' }}>
+            <img src={product.image_url} alt={product.name} />
+            <span className="product-category-badge">{product.category}</span>
+            <span className="product-volume-badge">{parseFloat(product.volume_liters)} Liters</span>
+          </div>
+
+          <div className="product-info">
+            <h3 className="product-title" onClick={() => setSelectedProduct(product)}>{product.name}</h3>
+            <p className="product-desc">{product.description}</p>
+            
+            <div className="product-stock">
+              <i className="fa-solid fa-boxes-stacked"></i>
+              {product.stock <= 0 ? (
+                <span className="stock-out">Out of stock</span>
+              ) : product.stock < 10 ? (
+                <span className="stock-low">Only {product.stock} units left!</span>
+              ) : (
+                <span className="stock-in">In stock ({product.stock} units)</span>
+              )}
+            </div>
+
+            <div className="product-price-row">
+              <div className="product-price">
+                ₹{parseFloat(product.price)}<span>/unit</span>
+              </div>
+
+              {product.stock <= 0 ? (
+                <button className="btn-add-cart" disabled style={{ opacity: 0.5, cursor: 'not-allowed' }}>
+                  <i className="fa-solid fa-ban"></i>
+                </button>
+              ) : inCartItem ? (
+                <div className="cart-qty-adjuster">
+                  <button className="cart-qty-btn" onClick={() => updateCartQty(inCartItem.id, inCartItem.quantity - 1)}>
+                    <i className="fa-solid fa-minus"></i>
+                  </button>
+                  <span className="cart-qty-val">{inCartItem.quantity}</span>
+                  <button className="cart-qty-btn" onClick={() => updateCartQty(inCartItem.id, inCartItem.quantity + 1)}>
+                    <i className="fa-solid fa-plus"></i>
+                  </button>
+                </div>
+              ) : (
+                <button className="btn-add-cart" onClick={() => addToCart(product.id, 1)}>
+                  <i className="fa-solid fa-cart-plus"></i>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // Product Detail View Modal
+    const ProductModal = () => {
+      const { selectedProduct, setSelectedProduct, addToCart, cart, updateCartQty } = useApp();
+
+      if (!selectedProduct) return null;
+
+      const inCartItem = cart.find(item => item.product_id === selectedProduct.id);
+
+      return (
+        <div className="modal-overlay" onClick={() => setSelectedProduct(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setSelectedProduct(null)}>
+              <i className="fa-solid fa-xmark"></i>
+            </button>
+
+            <div className="detail-layout">
+              <div className="detail-img">
+                <img src={selectedProduct.image_url} alt={selectedProduct.name} />
+              </div>
+
+              <div className="detail-info">
+                <span className="detail-cat">{selectedProduct.category} Oil</span>
+                <h2 className="detail-title">{selectedProduct.name}</h2>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                  <span className="detail-vol">{parseFloat(selectedProduct.volume_liters)} Liters Packaging</span>
+                  <span style={{ fontSize: '13px', fontWeight: '700', color: selectedProduct.stock > 0 ? 'var(--success)' : 'var(--danger)' }}>
+                    {selectedProduct.stock > 0 ? `In Stock (${selectedProduct.stock} Available)` : 'Out of Stock'}
+                  </span>
+                </div>
+
+                <p className="detail-desc">{selectedProduct.description}</p>
+
+                <div style={{ margin: '20px 0', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '15px' }}>
+                  <h4 style={{ color: 'var(--white)', marginBottom: '8px', fontSize: '14px' }}>Product Properties:</h4>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '13px', color: 'var(--text-muted)' }}>
+                    <div><i className="fa-solid fa-certificate" style={{ color: 'var(--primary)', marginRight: '5px' }}></i> 100% Organic certified</div>
+                    <div><i className="fa-solid fa-shield-halved" style={{ color: 'var(--primary)', marginRight: '5px' }}></i> Zero preservatives</div>
+                    <div><i className="fa-solid fa-fire-burner" style={{ color: 'var(--primary)', marginRight: '5px' }}></i> Highly heat stable</div>
+                    <div><i className="fa-solid fa-heart" style={{ color: 'var(--primary)', marginRight: '5px' }}></i> Cholesterol friendly</div>
+                  </div>
+                </div>
+
+                <div className="detail-price-row">
+                  <div className="detail-price">
+                    ₹{parseFloat(selectedProduct.price)}
+                  </div>
+
+                  {selectedProduct.stock > 0 && (
+                    inCartItem ? (
+                      <div className="cart-qty-adjuster" style={{ padding: '4px' }}>
+                        <button className="cart-qty-btn" style={{ width: '40px', height: '40px' }} onClick={() => updateCartQty(inCartItem.id, inCartItem.quantity - 1)}>
+                          <i className="fa-solid fa-minus"></i>
+                        </button>
+                        <span className="cart-qty-val" style={{ width: '40px', fontSize: '16px' }}>{inCartItem.quantity}</span>
+                        <button className="cart-qty-btn" style={{ width: '40px', height: '40px' }} onClick={() => updateCartQty(inCartItem.id, inCartItem.quantity + 1)}>
+                          <i className="fa-solid fa-plus"></i>
+                        </button>
+                      </div>
+                    ) : (
+                      <button className="btn-detail-checkout" onClick={() => addToCart(selectedProduct.id, 1)}>
+                        <i className="fa-solid fa-shopping-basket"></i> Add To Cart
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // Slide-out Shopping Cart Drawer
+    const CartDrawer = () => {
+      const { cartOpen, setCartOpen, cart, updateCartQty, removeFromCart, setView } = useApp();
+
+      if (!cartOpen) return null;
+
+      const subtotal = cart.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0);
+
+      return (
+        <>
+          <div className="cart-drawer-overlay" onClick={() => setCartOpen(false)}></div>
+          <div className="cart-drawer">
+            <div className="cart-header">
+              <h3 className="cart-title">
+                <i className="fa-solid fa-shopping-basket" style={{ color: 'var(--primary)' }}></i>
+                Your Basket ({cart.reduce((total, item) => total + item.quantity, 0)} items)
+              </h3>
+              <button className="cart-close" onClick={() => setCartOpen(false)}>
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div className="cart-items-list">
+              {cart.length === 0 ? (
+                <div className="empty-state">
+                  <i className="fa-solid fa-cart-shopping"></i>
+                  <h4>Your shopping cart is empty!</h4>
+                  <p style={{ marginTop: '8px' }}>Explore AuraOil collections and add premium oils to your basket.</p>
+                </div>
+              ) : (
+                cart.map(item => (
+                  <div className="cart-item" key={item.id}>
+                    <div className="cart-item-img">
+                      <img src={item.image_url} alt={item.name} />
+                    </div>
+
+                    <div className="cart-item-details">
+                      <h4 className="cart-item-name">{item.name}</h4>
+                      <div className="cart-item-meta">{parseFloat(item.volume_liters)}L Packaging | Category: {item.category}</div>
+                      
+                      <div className="cart-item-row">
+                        <div className="cart-item-price">₹{parseFloat(item.price) * item.quantity}</div>
+                        
+                        <div className="cart-qty-adjuster">
+                          <button className="cart-qty-btn" onClick={() => updateCartQty(item.id, item.quantity - 1)}>
+                            <i className="fa-solid fa-minus"></i>
+                          </button>
+                          <span className="cart-qty-val">{item.quantity}</span>
+                          <button className="cart-qty-btn" onClick={() => updateCartQty(item.id, item.quantity + 1)}>
+                            <i className="fa-solid fa-plus"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div 
+                      className="cart-item-remove" 
+                      onClick={() => removeFromCart(item.id)}
+                      style={{ position: 'absolute', top: '0', right: '0', cursor: 'pointer' }}
+                      title="Remove product"
+                    >
+                      <i className="fa-solid fa-trash-can"></i>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {cart.length > 0 && (
+              <div className="cart-footer">
+                <div className="cart-summary-row">
+                  <span className="cart-summary-label">Subtotal</span>
+                  <span className="cart-summary-val">₹{subtotal.toFixed(2)}</span>
+                </div>
+                
+                <button className="btn-checkout" onClick={() => { setCartOpen(false); setView('checkout'); }}>
+                  <i className="fa-solid fa-credit-card"></i> Proceed to Checkout
+                </button>
+              </div>
+            )}
+          </div>
+        </>
+      );
+    };
+
+    // Footer Component
+    const Footer = () => {
+      return (
+        <footer className="footer">
+          <div className="container footer-grid">
+            <div className="footer-brand">
+              <div className="logo" style={{ cursor: 'default' }}>
+                <i className="fa-solid fa-droplet logo-droplet"></i>
+                AuraOil<span>Mart</span>
+              </div>
+              <p>Providing 100% natural, wood-pressed, organic edible oils extracted through traditional processes to safeguard health and nutrients for your family.</p>
+              <div style={{ display: 'flex', gap: '15px', marginTop: '20px', fontSize: '18px', color: 'var(--primary)' }}>
+                <i className="fa-brands fa-facebook" style={{ cursor: 'pointer' }}></i>
+                <i className="fa-brands fa-twitter" style={{ cursor: 'pointer' }}></i>
+                <i className="fa-brands fa-instagram" style={{ cursor: 'pointer' }}></i>
+                <i className="fa-brands fa-youtube" style={{ cursor: 'pointer' }}></i>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="footer-title">Our Collections</h4>
+              <ul className="footer-links">
+                <li><a href="#mustard">Cold-Pressed Mustard Oil</a></li>
+                <li><a href="#olive">Mediterranean Extra Virgin Olive</a></li>
+                <li><a href="#coconut">Virgin Coconut Oil</a></li>
+                <li><a href="#sunflower">Refined Sunflower Oil</a></li>
+                <li><a href="#groundnut">Organic Peanut/Groundnut Oil</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="footer-title">Customer Care</h4>
+              <ul className="footer-links">
+                <li><a href="#about">About AuraOil Mart</a></li>
+                <li><a href="#returns">Refunds & Replacements</a></li>
+                <li><a href="#shipping">Shipping & Logistics FAQ</a></li>
+                <li><a href="#contact">Contact Support</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <div className="container">
+              &copy; 2026 AuraOil Mart. Developed for premium quality, organic edible oils distribution. All rights reserved.
+            </div>
+          </div>
+        </footer>
+      );
+    };
+
+    // --- 4. VIEW SCREENS ---
+
+    // 4.1 Home Screen View (Buyers Dashboard)
+    const HomeView = () => {
+      const { products, filters, setFilters } = useApp();
+
+      const categories = ['All', 'Mustard', 'Olive', 'Coconut', 'Sunflower', 'Groundnut'];
+
+      // Active filtering rules
+      let filteredProducts = products.filter(p => {
+        // Category Filter
+        if (filters.category !== 'All' && p.category.toLowerCase() !== filters.category.toLowerCase()) return false;
+        
+        // Search Keyword Filter
+        if (filters.q) {
+          const s = filters.q.toLowerCase();
+          if (!p.name.toLowerCase().includes(s) && !p.description.toLowerCase().includes(s)) return false;
+        }
+
+        // Volume Filter
+        if (filters.volume !== 'All') {
+          const l = parseFloat(p.volume_liters);
+          if (filters.volume === '1L' && l !== 1.00) return false;
+          if (filters.volume === '5L' && l !== 5.00) return false;
+          if (filters.volume === '15L' && l !== 15.00) return false;
+        }
+
+        return true;
+      });
+
+      // Sorting rules
+      if (filters.sortBy === 'price-asc') {
+        filteredProducts.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
+      } else if (filters.sortBy === 'price-desc') {
+        filteredProducts.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
+      } else if (filters.sortBy === 'volume-asc') {
+        filteredProducts.sort((a, b) => parseFloat(a.volume_liters) - parseFloat(b.volume_liters));
+      } else if (filters.sortBy === 'volume-desc') {
+        filteredProducts.sort((a, b) => parseFloat(b.volume_liters) - parseFloat(a.volume_liters));
+      }
+
+      return (
+        <div className="container">
+          {/* Hero Banner Showcase */}
+          <div className="hero">
+            <div className="hero-banner">
+              <div className="hero-content">
+                <span className="hero-badge"><i className="fa-solid fa-leaf"></i> 100% Traditional Cold Press</span>
+                <h1 className="hero-title">Elevate Cooking With <span>Pure & Rich</span> Edible Oils</h1>
+                <p className="hero-desc">Experience wood-pressed virgin oils loaded with healthy fats, vitamins, and organic pungency. Sourced directly from farms and delivered straight to your kitchen.</p>
+                <button className="btn-hero" onClick={() => setFilters(prev => ({ ...prev, category: 'All' }))}>
+                  <i className="fa-solid fa-basket-shopping"></i> Shop Collections
+                </button>
+              </div>
+
+              <div className="hero-visual">
+                <i className="fa-solid fa-droplet hero-glow-droplet"></i>
+              </div>
+            </div>
+          </div>
+
+          {/* Categories Horizontal Pills Row */}
+          <div className="categories-sec">
+            <div className="sec-title-container">
+              <h2 className="sec-title">Explore Oil Categories</h2>
+            </div>
+            
+            <div className="category-pills">
+              {categories.map(cat => (
+                <div 
+                  key={cat} 
+                  className={`category-pill ${filters.category === cat ? 'active' : ''}`}
+                  onClick={() => setFilters(prev => ({ ...prev, category: cat }))}
+                >
+                  <i className={
+                    cat === 'All' ? 'fa-solid fa-cubes' :
+                    cat === 'Mustard' ? 'fa-solid fa-seedling' :
+                    cat === 'Olive' ? 'fa-solid fa-olive-branch' :
+                    cat === 'Coconut' ? 'fa-solid fa-cookie' :
+                    cat === 'Sunflower' ? 'fa-solid fa-sun' :
+                    'fa-solid fa-mortar-pestle'
+                  }></i>
+                  {cat} Oil
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Core Catalog Section (Filters + Grid) */}
+          <div className="shop-layout">
+            {/* Filters Sidebar */}
+            <div className="filter-sidebar">
+              <div className="filter-section">
+                <h4 className="filter-title"><i className="fa-solid fa-arrow-down-wide-short"></i> Sort Results</h4>
+                <select 
+                  className="filter-select"
+                  value={filters.sortBy}
+                  onChange={(e) => setFilters(prev => ({ ...prev, sortBy: e.target.value }))}
+                >
+                  <option value="default">Featured & Popular</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="volume-asc">Size: Small to Large</option>
+                  <option value="volume-desc">Size: Large to Small</option>
+                </select>
+              </div>
+
+              <div className="filter-section">
+                <h4 className="filter-title"><i className="fa-solid fa-weight-hanging"></i> Volume Size</h4>
+                <div 
+                  className="filter-option"
+                  onClick={() => setFilters(prev => ({ ...prev, volume: 'All' }))}
+                  style={{ color: filters.volume === 'All' ? 'var(--primary)' : '' }}
+                >
+                  <span>All Volumes</span>
+                  <i className={filters.volume === 'All' ? 'fa-solid fa-circle-dot' : 'fa-regular fa-circle'}></i>
+                </div>
+                
+                <div 
+                  className="filter-option"
+                  onClick={() => setFilters(prev => ({ ...prev, volume: '1L' }))}
+                  style={{ color: filters.volume === '1L' ? 'var(--primary)' : '' }}
+                >
+                  <span>1 Liter Bottle</span>
+                  <i className={filters.volume === '1L' ? 'fa-solid fa-circle-dot' : 'fa-regular fa-circle'}></i>
+                </div>
+
+                <div 
+                  className="filter-option"
+                  onClick={() => setFilters(prev => ({ ...prev, volume: '5L' }))}
+                  style={{ color: filters.volume === '5L' ? 'var(--primary)' : '' }}
+                >
+                  <span>5 Liters Canister</span>
+                  <i className={filters.volume === '5L' ? 'fa-solid fa-circle-dot' : 'fa-regular fa-circle'}></i>
+                </div>
+
+                <div 
+                  className="filter-option"
+                  onClick={() => setFilters(prev => ({ ...prev, volume: '15L' }))}
+                  style={{ color: filters.volume === '15L' ? 'var(--primary)' : '' }}
+                >
+                  <span>15 Liters Commercial Tin</span>
+                  <i className={filters.volume === '15L' ? 'fa-solid fa-circle-dot' : 'fa-regular fa-circle'}></i>
+                </div>
+              </div>
+
+              <div className="filter-section" style={{ borderBottom: 'none', paddingBottom: '0' }}>
+                <h4 className="filter-title"><i className="fa-solid fa-circle-info"></i> Organic Standards</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px', color: 'var(--text-muted)' }}>
+                  <div><i className="fa-solid fa-circle-check" style={{ color: 'var(--success)', marginRight: '6px' }}></i> ISO 9001:2015 certified</div>
+                  <div><i className="fa-solid fa-circle-check" style={{ color: 'var(--success)', marginRight: '6px' }}></i> FSSAI approved extraction</div>
+                  <div><i className="fa-solid fa-circle-check" style={{ color: 'var(--success)', marginRight: '6px' }}></i> Non-GMO verified seed stock</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Product Catalog Grid */}
+            <div className="products-grid-container">
+              <div className="products-header">
+                <div>Showing {filteredProducts.length} delicious oil listings</div>
+                <div>Category: <span style={{ color: 'var(--primary)', fontWeight: '700' }}>{filters.category} Oil</span></div>
+              </div>
+
+              {filteredProducts.length === 0 ? (
+                <div className="empty-state" style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 'var(--border-radius)' }}>
+                  <i className="fa-solid fa-box-open"></i>
+                  <h4>No edible oils found!</h4>
+                  <p style={{ marginTop: '8px' }}>Try resetting search query filters or looking under another category.</p>
+                  <button 
+                    className="btn-auth-nav" 
+                    style={{ marginTop: '20px' }}
+                    onClick={() => setFilters({ category: 'All', q: '', sortBy: 'default', volume: 'All' })}
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              ) : (
+                <div className="products-grid">
+                  {filteredProducts.map(p => (
+                    <ProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // 4.2 Auth Screen View (Login/Register Card)
+    const AuthView = () => {
+      const { login, register } = useApp();
+      const [isLoginTab, setIsLoginTab] = useState(true);
+      const [formData, setFormData] = useState({
+        name: '',
+        email: '',
+        password: '',
+        role: 'buyer' // buyer or admin
+      });
+
+      const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+      };
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        
+        if (isLoginTab) {
+          await login(formData.email, formData.password);
+        } else {
+          await register(formData.name, formData.email, formData.password, formData.role);
+        }
+      };
+
+      return (
+        <div className="auth-page">
+          <div className="auth-container">
+            <div className="auth-tabs">
+              <div 
+                className={`auth-tab ${isLoginTab ? 'active' : ''}`}
+                onClick={() => setIsLoginTab(true)}
+              >
+                Sign In
+              </div>
+              <div 
+                className={`auth-tab ${!isLoginTab ? 'active' : ''}`}
+                onClick={() => setIsLoginTab(false)}
+              >
+                Create Account
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              {!isLoginTab && (
+                <div className="form-group">
+                  <label htmlFor="name">Full Name</label>
+                  <input 
+                    type="text" 
+                    id="name"
+                    name="name"
+                    className="form-input"
+                    placeholder="Enter your name" 
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </div>
+              )}
+
+              <div className="form-group">
+                <label htmlFor="email">Email Address</label>
+                <input 
+                  type="email" 
+                  id="email"
+                  name="email"
+                  className="form-input"
+                  placeholder="Enter email address" 
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="password">Password</label>
+                <input 
+                  type="password" 
+                  id="password"
+                  name="password"
+                  className="form-input"
+                  placeholder="Enter secret password" 
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+
+              {!isLoginTab && (
+                <div className="form-group">
+                  <label htmlFor="role">Register as role</label>
+                  <select 
+                    id="role"
+                    name="role"
+                    className="form-select"
+                    value={formData.role}
+                    onChange={handleInputChange}
+                  >
+                    <option value="buyer">Buyer (E-Commerce Customer)</option>
+                    <option value="admin">Seller/Admin (Add & Manage Stock)</option>
+                  </select>
+                </div>
+              )}
+
+              <button type="submit" className="btn-auth-submit">
+                {isLoginTab ? 'Login to Account' : 'Register Account'}
+              </button>
+            </form>
+
+            <div style={{ marginTop: '25px', textalign: 'center', fontSize: '13px', color: 'var(--text-muted)', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '15px' }}>
+              <p style={{ fontWeight: '700', marginBottom: '8px' }}><i className="fa-solid fa-circle-info"></i> Fast Demo Accounts:</p>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                <div><strong>Admin Seller:</strong> admin@auraoil.com (pwd: admin)</div>
+                <div><strong>Buyer Client:</strong> buyer@gmail.com (pwd: buyer)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // 4.3 Checkout Screen View
+    const CheckoutView = () => {
+      const { cart, placeOrder, setView } = useApp();
+      const [address, setAddress] = useState('');
+      const [paymentMethod, setPaymentMethod] = useState('COD'); // COD, Card, UPI
+      const [processing, setProcessing] = useState(false);
+      const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+      const [placedOrderDetails, setPlacedOrderDetails] = useState(null);
+
+      const cartTotal = cart.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0);
+
+      const handleCheckoutSubmit = async (e) => {
+        e.preventDefault();
+        if (!address) return;
+
+        setProcessing(true);
+        const success = await placeOrder(address, paymentMethod);
+        setProcessing(false);
+
+        if (success) {
+          setCheckoutSuccess(true);
+        }
+      };
+
+      if (checkoutSuccess) {
+        return (
+          <div className="container" style={{ padding: '60px 0' }}>
+            <div className="checkout-card success-card" style={{ maxWidth: '600px', margin: '0 auto' }}>
+              <div className="success-icon-box">
+                <i className="fa-solid fa-circle-check"></i>
+              </div>
+              <h2 style={{ fontSize: '32px', marginBottom: '12px' }}>Purchase Complete!</h2>
+              <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>Your premium cooking oils have been ordered successfully. We are preparing your cold-pressed extracts for transit.</p>
+              
+              <div style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid var(--card-border)', borderRadius: 'var(--border-radius-sm)', padding: '20px', textalign: 'left', marginBottom: '30px' }}>
+                <h4 style={{ color: 'var(--primary)', marginBottom: '10px' }}><i className="fa-solid fa-truck-ramp-box"></i> Shipping Details:</h4>
+                <p style={{ fontSize: '14px', marginBottom: '8px' }}><strong>Deliver to:</strong> {address}</p>
+                <p style={{ fontSize: '14px', marginBottom: '8px' }}><strong>Payment:</strong> {paymentMethod === 'COD' ? 'Cash on Delivery' : paymentMethod === 'Card' ? 'Credit Card' : 'UPI Wallet'}</p>
+                <p style={{ fontSize: '14px' }}><strong>Estimated Delivery:</strong> 2-3 Business Days</p>
+              </div>
+
+              <div style={{ display: 'flex', gap: '15px', justifyContent: 'center' }}>
+                <button className="btn-hero" onClick={() => setView('orders')}>
+                  <i className="fa-solid fa-receipt"></i> Track Order Status
+                </button>
+                <button className="btn-auth-nav" onClick={() => setView('home')}>
+                  <i className="fa-solid fa-house"></i> Continue Shopping
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="container checkout-view">
+          <h2 className="sec-title" style={{ marginBottom: '30px' }}>Finalize Purchase Checkout</h2>
+          
+          <div className="checkout-grid">
+            {/* Left: Address Billing Form */}
+            <div className="checkout-card">
+              <h3 className="checkout-section-title">
+                <i className="fa-solid fa-map-location-dot" style={{ color: 'var(--primary)' }}></i>
+                Shipping Logistics Address
+              </h3>
+
+              <form onSubmit={handleCheckoutSubmit}>
+                <div className="form-group">
+                  <label htmlFor="address">Delivery Street Address</label>
+                  <textarea 
+                    id="address"
+                    className="form-input"
+                    rows="4"
+                    placeholder="Enter complete shipping address with pincode and landmark details..."
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    required
+                  ></textarea>
+                </div>
+
+                <h3 className="checkout-section-title" style={{ marginTop: '40px' }}>
+                  <i className="fa-solid fa-wallet" style={{ color: 'var(--primary)' }}></i>
+                  Payment Option Method
+                </h3>
+
+                <div className="payment-methods">
+                  <div 
+                    className={`payment-method-card ${paymentMethod === 'COD' ? 'active' : ''}`}
+                    onClick={() => setPaymentMethod('COD')}
+                  >
+                    <i className="fa-solid fa-hand-holding-dollar"></i>
+                    <span>Cash on Delivery</span>
+                  </div>
+
+                  <div 
+                    className={`payment-method-card ${paymentMethod === 'Card' ? 'active' : ''}`}
+                    onClick={() => setPaymentMethod('Card')}
+                  >
+                    <i className="fa-solid fa-credit-card"></i>
+                    <span>Credit / Debit Card</span>
+                  </div>
+
+                  <div 
+                    className={`payment-method-card ${paymentMethod === 'UPI' ? 'active' : ''}`}
+                    onClick={() => setPaymentMethod('UPI')}
+                  >
+                    <i className="fa-solid fa-mobile-screen-button"></i>
+                    <span>UPI Wallet Payment</span>
+                  </div>
+                </div>
+
+                <button 
+                  type="submit" 
+                  className="btn-checkout" 
+                  disabled={processing}
+                  style={{ marginTop: '30px', padding: '16px' }}
+                >
+                  {processing ? (
+                    <i className="fa-solid fa-spinner" style={{ animation: 'spin 1s linear infinite' }}></i>
+                  ) : (
+                    <>
+                      <i className="fa-solid fa-lock"></i> Placed Order Totaling ₹{cartTotal.toFixed(2)}
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+
+            {/* Right: Order Summary */}
+            <div className="checkout-card" style={{ height: 'fit-content' }}>
+              <h3 className="checkout-section-title">
+                <i className="fa-solid fa-basket-shopping" style={{ color: 'var(--primary)' }}></i>
+                Billing Summary
+              </h3>
+
+              <div style={{ maxHeight: '280px', overflowY: 'auto', marginBottom: '20px' }}>
+                {cart.map(item => (
+                  <div key={item.id} style={{ display: 'flex', gap: '12px', marginBottom: '15px', borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: '10px' }}>
+                    <img src={item.image_url} alt={item.name} style={{ width: '50px', height: '50px', borderRadius: '4px', objectFit: 'cover' }} />
+                    <div style={{ flex: 1 }}>
+                      <h5 style={{ fontSize: '13px', fontWeight: '600' }}>{item.name}</h5>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Quantity: {item.quantity} | {parseFloat(item.volume_liters)}L</div>
+                    </div>
+                    <div style={{ fontWeight: '700', fontSize: '14px' }}>₹{parseFloat(item.price) * item.quantity}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '15px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: 'var(--text-muted)' }}>
+                  <span>Items Subtotal</span>
+                  <span>₹{cartTotal.toFixed(2)}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: 'var(--text-muted)' }}>
+                  <span>Shipping Logistics Fee</span>
+                  <span style={{ color: 'var(--success)' }}>FREE</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '18px', fontWeight: '800', color: 'var(--white)', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '10px', marginTop: '5px' }}>
+                  <span>Grand Total</span>
+                  <span style={{ color: 'var(--primary)' }}>₹{cartTotal.toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // 4.4 Buyer Orders View (Past Order Tracker)
+    const OrdersView = () => {
+      const { orders } = useApp();
+
+      const getProgressWidth = (status) => {
+        if (status === 'Pending') return '0%';
+        if (status === 'Processing') return '33%';
+        if (status === 'Shipped') return '66%';
+        if (status === 'Delivered') return '100%';
+        return '0%'; // Cancelled
+      };
+
+      return (
+        <div className="container" style={{ padding: '40px 0' }}>
+          <h2 className="sec-title" style={{ marginBottom: '30px' }}>Your Purchase Orders History</h2>
+
+          {orders.length === 0 ? (
+            <div className="empty-state" style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 'var(--border-radius)', padding: '50px' }}>
+              <i className="fa-solid fa-receipt"></i>
+              <h4>No orders recorded!</h4>
+              <p style={{ marginTop: '8px' }}>You have not placed any orders yet. Head to the store to try out our cold-pressed organic oils.</p>
+            </div>
+          ) : (
+            <div className="orders-list">
+              {orders.map(order => {
+                const isCancelled = order.status === 'Cancelled';
+                
+                return (
+                  <div className="order-box" key={order.id}>
+                    <div className="order-box-header">
+                      <div>
+                        <h4 style={{ color: 'var(--primary)' }}>Order ID: #{order.id}</h4>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                          Placed on: {new Date(order.created_at).toLocaleString()}
+                        </div>
+                      </div>
+
+                      <div style={{ textalign: 'right' }}>
+                        <span className={`order-status-badge status-${order.status.toLowerCase()}`}>
+                          {order.status}
+                        </span>
+                        <div style={{ fontWeight: '800', fontSize: '18px', color: 'var(--white)', marginTop: '4px' }}>
+                          Total: ₹{parseFloat(order.total_amount)}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Step-by-step progress tracking bar */}
+                    {!isCancelled && (
+                      <div className="order-tracker">
+                        <div className="tracker-progress-line" style={{ width: getProgressWidth(order.status) }}></div>
+                        
+                        <div className={`tracker-step ${['Pending', 'Processing', 'Shipped', 'Delivered'].includes(order.status) ? 'completed' : ''}`}>
+                          <div className="tracker-node"><i className="fa-solid fa-receipt"></i></div>
+                          <span className="tracker-label">Pending</span>
+                        </div>
+
+                        <div className={`tracker-step ${['Processing', 'Shipped', 'Delivered'].includes(order.status) ? 'completed' : order.status === 'Pending' ? 'active' : ''}`}>
+                          <div className="tracker-node"><i className="fa-solid fa-gears"></i></div>
+                          <span className="tracker-label">Processing</span>
+                        </div>
+
+                        <div className={`tracker-step ${['Shipped', 'Delivered'].includes(order.status) ? 'completed' : order.status === 'Processing' ? 'active' : ''}`}>
+                          <div className="tracker-node"><i className="fa-solid fa-truck-fast"></i></div>
+                          <span className="tracker-label">Shipped</span>
+                        </div>
+
+                        <div className={`tracker-step ${order.status === 'Delivered' ? 'completed' : order.status === 'Shipped' ? 'active' : ''}`}>
+                          <div className="tracker-node"><i className="fa-solid fa-box-open"></i></div>
+                          <span className="tracker-label">Delivered</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {isCancelled && (
+                      <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px dashed var(--danger)', padding: '12px', borderRadius: '4px', color: 'var(--danger)', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px', margin: '15px 0' }}>
+                        <i className="fa-solid fa-circle-xmark"></i>
+                        <span>This order was cancelled. Feel free to re-order the items from the catalog.</span>
+                      </div>
+                    )}
+
+                    {/* Order line-items container */}
+                    <div style={{ marginTop: '25px', background: 'rgba(0,0,0,0.15)', borderRadius: 'var(--border-radius-sm)', padding: '20px' }}>
+                      <h5 style={{ color: 'var(--white)', marginBottom: '15px', fontSize: '14px' }}>Items ordered:</h5>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px' }}>
+                        {order.items && order.items.map(item => (
+                          <div key={item.id} style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                            <img src={item.image_url} alt={item.name} style={{ width: '48px', height: '48px', borderRadius: '4px', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.05)' }} />
+                            <div style={{ flex: 1 }}>
+                              <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--white)' }}>{item.name}</span>
+                              <span style={{ color: 'var(--text-muted)', fontSize: '12px', marginLeft: '10px' }}>({parseFloat(item.volume_liters)}L Packaging)</span>
+                            </div>
+                            <div style={{ color: 'var(--text-muted)', fontSize: '13px' }}>
+                              {item.quantity} x ₹{parseFloat(item.price_per_unit)}
+                            </div>
+                            <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--primary)', minWidth: '80px', textalign: 'right' }}>
+                              ₹{parseFloat(item.price_per_unit) * item.quantity}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      
+                      <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '15px', marginTop: '15px', fontSize: '13px', color: 'var(--text-muted)' }}>
+                        <strong>Delivery Destination Address:</strong> {order.shipping_address}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // 4.5 Seller Dashboard Screen View (Admin Control Center)
+    const AdminDashboardView = () => {
+      const { stats, products, adminOrders, addProduct, updateProduct, deleteProduct, updateOrderStatus } = useApp();
+      const [showProductModal, setShowProductModal] = useState(false);
+      const [editingProduct, setEditingProduct] = useState(null);
+      const [prodFormData, setProdFormData] = useState({
+        name: '',
+        description: '',
+        price: '',
+        stock: '',
+        image_url: '',
+        volume_liters: '1.00',
+        category: 'Mustard'
+      });
+
+      const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setProdFormData(prev => ({ ...prev, [name]: value }));
+      };
+
+      const handleAddEditSubmit = async (e) => {
+        e.preventDefault();
+        let success = false;
+        
+        if (editingProduct) {
+          success = await updateProduct(editingProduct.id, prodFormData);
+        } else {
+          success = await addProduct(prodFormData);
+        }
+
+        if (success) {
+          setShowProductModal(false);
+          setEditingProduct(null);
+          setProdFormData({
+            name: '',
+            description: '',
+            price: '',
+            stock: '',
+            image_url: '',
+            volume_liters: '1.00',
+            category: 'Mustard'
+          });
+        }
+      };
+
+      const triggerEdit = (p) => {
+        setEditingProduct(p);
+        setProdFormData({
+          name: p.name,
+          description: p.description,
+          price: p.price,
+          stock: p.stock,
+          image_url: p.image_url,
+          volume_liters: p.volume_liters.toString(),
+          category: p.category
+        });
+        setShowProductModal(true);
+      };
+
+      return (
+        <div className="container" style={{ padding: '40px 0' }}>
+          <div className="sec-title-container">
+            <h2 className="sec-title">Seller Control Board Dashboard</h2>
+            <button className="btn-hero" onClick={() => { setEditingProduct(null); setShowProductModal(true); }}>
+              <i className="fa-solid fa-circle-plus"></i> List New Edible Oil
+            </button>
+          </div>
+
+          {/* Quick Metrics Grid */}
+          <div className="admin-grid">
+            <div className="stat-card">
+              <div>
+                <span className="stat-label">Gross Store Revenue</span>
+                <h3 className="stat-num">₹{stats.totalRevenue.toFixed(2)}</h3>
+              </div>
+              <div className="stat-icon"><i className="fa-solid fa-indian-rupee-sign"></i></div>
+            </div>
+
+            <div className="stat-card">
+              <div>
+                <span className="stat-label">Total Customer Orders</span>
+                <h3 className="stat-num">{stats.totalOrders}</h3>
+              </div>
+              <div className="stat-icon"><i className="fa-solid fa-basket-shopping"></i></div>
+            </div>
+
+            <div className="stat-card">
+              <div>
+                <span className="stat-label">Pending Shipments</span>
+                <h3 className="stat-num" style={{ color: stats.pendingOrders > 0 ? 'var(--warning)' : '' }}>{stats.pendingOrders}</h3>
+              </div>
+              <div className="stat-icon"><i className="fa-solid fa-truck-ramp-box"></i></div>
+            </div>
+
+            <div className="stat-card">
+              <div>
+                <span className="stat-label">Low Inventory Stock</span>
+                <h3 className="stat-num" style={{ color: stats.lowStockCount > 0 ? 'var(--danger)' : '' }}>{stats.lowStockCount}</h3>
+              </div>
+              <div className="stat-icon"><i className="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+          </div>
+
+          {/* Low Stock Warning Box */}
+          {stats.lowStockCount > 0 && (
+            <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid var(--danger)', padding: '20px', borderRadius: 'var(--border-radius)', marginBottom: '30px' }}>
+              <h4 style={{ color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                <i className="fa-solid fa-triangle-exclamation"></i> Low Stock Alerts detected!
+              </h4>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '15px' }}>The following oil listings have less than 10 units in stock. Please replenish soon.</p>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                {stats.lowStockAlerts.map(alert => (
+                  <div key={alert.id} style={{ background: 'rgba(0, 0, 0, 0.2)', border: '1px solid rgba(239, 68, 68, 0.2)', padding: '8px 12px', borderRadius: '4px', fontSize: '12px' }}>
+                    <strong>{alert.name}:</strong> <span style={{ color: 'var(--danger)', fontWeight: '700' }}>{alert.stock} items left</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 1. Inventory Manager Table */}
+          <div className="admin-table-card">
+            <div className="admin-table-header">
+              <h3 style={{ fontSize: '18px', fontWeight: '700' }}><i className="fa-solid fa-boxes-stacked" style={{ color: 'var(--primary)', marginRight: '10px' }}></i> Active Product Inventory</h3>
+              <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Currently selling {products.length} oil variants</div>
+            </div>
+            
+            <div className="table-responsive">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Product Image</th>
+                    <th>Oil Name</th>
+                    <th>Category</th>
+                    <th>Volume Size</th>
+                    <th>Unit Price</th>
+                    <th>In Stock</th>
+                    <th>Operations</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.map(p => (
+                    <tr key={p.id}>
+                      <td><img src={p.image_url} alt={p.name} /></td>
+                      <td><strong>{p.name}</strong></td>
+                      <td><span style={{ color: 'var(--primary)', fontWeight: '600' }}>{p.category}</span></td>
+                      <td>{parseFloat(p.volume_liters)} Liters</td>
+                      <td><strong>₹{parseFloat(p.price)}</strong></td>
+                      <td style={{ fontWeight: '700', color: p.stock <= 0 ? 'var(--danger)' : p.stock < 10 ? 'var(--warning)' : 'var(--success)' }}>
+                        {p.stock <= 0 ? 'Sold Out' : `${p.stock} units`}
+                      </td>
+                      <td>
+                        <div className="table-actions">
+                          <button className="btn-table-action edit" onClick={() => triggerEdit(p)} title="Edit listing">
+                            <i className="fa-solid fa-pen-to-square"></i>
+                          </button>
+                          <button className="btn-table-action delete" onClick={() => { if(confirm('Are you sure you want to delete this product listing?')) deleteProduct(p.id); }} title="Delete listing">
+                            <i className="fa-solid fa-trash-can"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 2. Global Orders Dispatcher Table */}
+          <div className="admin-table-card">
+            <div className="admin-table-header">
+              <h3 style={{ fontSize: '18px', fontWeight: '700' }}><i className="fa-solid fa-truck-ramp-box" style={{ color: 'var(--primary)', marginRight: '10px' }}></i> Global Customer Orders Dispatcher</h3>
+              <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Logistics dashboard for all buyers</div>
+            </div>
+
+            <div className="table-responsive">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Buyer Identity</th>
+                    <th>Total Sum</th>
+                    <th>Destination Street</th>
+                    <th>Payment Method</th>
+                    <th>Order Status</th>
+                    <th>Dispatch Logistics</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {adminOrders.length === 0 ? (
+                    <tr>
+                      <td colSpan="7" style={{ textalign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
+                        No orders recorded on the marketplace yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    adminOrders.map(order => (
+                      <tr key={order.id}>
+                        <td><strong>#{order.id}</strong></td>
+                        <td>
+                          <div>{order.buyer_name}</div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{order.buyer_email}</div>
+                        </td>
+                        <td><strong>₹{parseFloat(order.total_amount)}</strong></td>
+                        <td style={{ maxWidth: '200px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={order.shipping_address}>
+                          {order.shipping_address}
+                        </td>
+                        <td><span style={{ fontSize: '12px', fontWeight: '700' }}>{order.payment_method}</span></td>
+                        <td>
+                          <span className={`order-status-badge status-${order.status.toLowerCase()}`}>
+                            {order.status}
+                          </span>
+                        </td>
+                        <td>
+                          <select 
+                            className="table-select-status"
+                            value={order.status}
+                            onChange={(e) => updateOrderStatus(order.id, e.target.value)}
+                          >
+                            <option value="Pending">Pending Review</option>
+                            <option value="Processing">Processing Extract</option>
+                            <option value="Shipped">Shipped Logistics</option>
+                            <option value="Delivered">Delivered Success</option>
+                            <option value="Cancelled">Cancelled Void</option>
+                          </select>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Add/Edit Product Modal Dialog */}
+          {showProductModal && (
+            <div className="modal-overlay" onClick={() => setShowProductModal(false)}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '600px' }}>
+                <button className="modal-close" onClick={() => setShowProductModal(false)}>
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+                
+                <form onSubmit={handleAddEditSubmit} style={{ padding: '30px' }}>
+                  <h3 style={{ marginBottom: '24px', fontSize: '22px', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '12px', color: 'var(--primary)' }}>
+                    {editingProduct ? 'Edit Edible Oil Details' : 'List New Cooking Oil'}
+                  </h3>
+
+                  <div className="form-group">
+                    <label htmlFor="p_name">Oil Listing Name</label>
+                    <input 
+                      type="text" 
+                      id="p_name"
+                      name="name"
+                      className="form-input"
+                      placeholder="e.g. Organic cold-pressed coconut oil"
+                      value={prodFormData.name}
+                      onChange={handleInputChange}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="p_desc">Detailed Product Description</label>
+                    <textarea 
+                      id="p_desc"
+                      name="description"
+                      className="form-input"
+                      rows="3"
+                      placeholder="Enter natural characteristics, smoky points, and health benefits..."
+                      value={prodFormData.description}
+                      onChange={handleInputChange}
+                    ></textarea>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                    <div className="form-group">
+                      <label htmlFor="p_price">Price per Unit (₹)</label>
+                      <input 
+                        type="number" 
+                        id="p_price"
+                        name="price"
+                        className="form-input"
+                        placeholder="e.g. 299"
+                        value={prodFormData.price}
+                        onChange={handleInputChange}
+                        required
+                        min="0"
+                        step="0.01"
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label htmlFor="p_stock">Stock Quantity</label>
+                      <input 
+                        type="number" 
+                        id="p_stock"
+                        name="stock"
+                        className="form-input"
+                        placeholder="e.g. 50"
+                        value={prodFormData.stock}
+                        onChange={handleInputChange}
+                        required
+                        min="0"
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                    <div className="form-group">
+                      <label htmlFor="p_vol">Volume Packaging (Liters)</label>
+                      <select 
+                        id="p_vol"
+                        name="volume_liters"
+                        className="form-select"
+                        value={prodFormData.volume_liters}
+                        onChange={handleInputChange}
+                      >
+                        <option value="1.00">1.00 Liter Bottle</option>
+                        <option value="5.00">5.00 Liters Can</option>
+                        <option value="15.00">15.00 Liters Heavy Tin</option>
+                      </select>
+                    </div>
+
+                    <div className="form-group">
+                      <label htmlFor="p_cat">Category Type</label>
+                      <select 
+                        id="p_cat"
+                        name="category"
+                        className="form-select"
+                        value={prodFormData.category}
+                        onChange={handleInputChange}
+                      >
+                        <option value="Mustard">Mustard Oil</option>
+                        <option value="Olive">Olive Oil</option>
+                        <option value="Coconut">Coconut Oil</option>
+                        <option value="Sunflower">Sunflower Oil</option>
+                        <option value="Groundnut">Groundnut Oil</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="p_img">High-Definition Image URL</label>
+                    <input 
+                      type="url" 
+                      id="p_img"
+                      name="image_url"
+                      className="form-input"
+                      placeholder="Paste Unspslah image link or leave empty for default placeholder"
+                      value={prodFormData.image_url}
+                      onChange={handleInputChange}
+                    />
+                  </div>
+
+                  <button type="submit" className="btn-auth-submit" style={{ marginTop: '20px' }}>
+                    {editingProduct ? 'Save Modifications' : 'Create Live Listing'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // --- 5. MAIN APPLICATION CONTROLLER ---
+    const App = () => {
+      const { view, viewState } = useApp();
+
+      return (
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+          <Navbar />
+          <ToastContainer />
+          
+          <main style={{ flex: 1 }}>
+            {view === 'home' && <HomeView />}
+            {view === 'auth' && <AuthView />}
+            {view === 'checkout' && <CheckoutView />}
+            {view === 'orders' && <OrdersView />}
+            {view === 'admin' && <AdminDashboardView />}
+          </main>
+
+          <ProductModal />
+          <CartDrawer />
+          <Footer />
+        </div>
+      );
+    };
+
+    // Render the React app on DOM load
+    const rootEl = ReactDOM.createRoot(document.getElementById('root'));
+    rootEl.render(
+      <AppProvider>
+        <App />
+      </AppProvider>
+    );
+  </script>
+</body>
+</html>

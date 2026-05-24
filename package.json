@@ -1,0 +1,18 @@
+{
+  "name": "oil-mart",
+  "version": "1.0.0",
+  "description": "Edible Oil Mart - E-Commerce Platform",
+  "main": "backend/index.js",
+  "scripts": {
+    "start": "node backend/index.js",
+    "install-deps": "npm install --no-audit --no-fund --prefer-offline"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.5"
+  }
+}

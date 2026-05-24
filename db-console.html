@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraOil DB Console - TablePlus & Beekeeper Studio Web Edition</title>
+  <!-- Font Awesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --card-border: rgba(255, 255, 255, 0.05);
+      --primary: #d4af37;
+      --primary-hover: #bda030;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #3b82f6;
+      --terminal-bg: #030712;
+      --sidebar-width: 260px;
+      --border-radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* --- SIDEBAR --- */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: #0f172a;
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-logo {
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-logo span {
+      color: var(--text);
+    }
+
+    .sidebar-section {
+      padding: 20px 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      padding-left: 10px;
+    }
+
+    .table-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .table-item {
+      padding: 10px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .table-item:hover {
+      background-color: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+    }
+
+    .table-item.active {
+      background-color: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      color: var(--primary);
+    }
+
+    .table-count {
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 6px;
+      border-radius: 20px;
+      color: var(--text-muted);
+    }
+
+    .table-item.active .table-count {
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--primary);
+    }
+
+    .sidebar-footer {
+      padding: 15px;
+      border-top: 1px solid var(--card-border);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .sync-status.online { color: var(--success); }
+    .sync-status.offline { color: var(--warning); }
+
+    /* --- MAIN CONTENT AREA --- */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* --- TOP BAR --- */
+    .topbar {
+      height: 60px;
+      border-bottom: 1px solid var(--card-border);
+      background-color: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-action {
+      background: var(--primary);
+      color: #000;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* --- DATA GRID WRAPPER --- */
+    .grid-container {
+      flex: 1;
+      padding: 25px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .data-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- DATA TABLE --- */
+    .table-wrapper {
+      overflow-x: auto;
+      max-height: 400px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+      font-weight: 700;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+      color: var(--text-muted);
+      vertical-align: middle;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .data-table tr:hover td {
+      background-color: rgba(255, 255, 255, 0.01);
+      color: var(--text);
+    }
+
+    .cell-id {
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .cell-json {
+      max-width: 250px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 11px;
+      color: #818cf8;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-row-action {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-row-action:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .btn-row-action.edit:hover {
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .btn-row-action.delete:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* --- SQL TERMINAL PANEL --- */
+    .terminal-card {
+      background-color: var(--terminal-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--border-radius);
+      display: flex;
+      flex-direction: column;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    .terminal-header {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.01);
+    }
+
+    .terminal-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: 'Fira Code', monospace;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .terminal-editor-container {
+      display: flex;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .terminal-gutter {
+      width: 40px;
+      background: rgba(0, 0, 0, 0.3);
+      border-right: 1px solid var(--card-border);
+      padding: 15px 0;
+      text-align: center;
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      color: rgba(255,255,255,0.15);
+      user-select: none;
+      line-height: 1.5;
+    }
+
+    .terminal-textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #38bdf8;
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      padding: 15px;
+      resize: none;
+      line-height: 1.5;
+      height: 80px;
+    }
+
+    .terminal-footer {
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.2);
+    }
+
+    .terminal-output {
+      max-height: 150px;
+      overflow-y: auto;
+      background: #020617;
+      padding: 15px 20px;
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      border-bottom-left-radius: var(--border-radius);
+      border-bottom-right-radius: var(--border-radius);
+      border-top: 1px solid var(--card-border);
+    }
+
+    .output-line {
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .output-line.cmd { color: var(--text-muted); }
+    .output-line.success { color: var(--success); }
+    .output-line.error { color: var(--danger); }
+    .output-line.info { color: var(--info); }
+
+    /* --- EDITING / MODAL DIALOGS --- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      visibility: hidden;
+      opacity: 0;
+      transition: all 0.3s;
+    }
+
+    .modal-backdrop.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .modal-box {
+      width: 90%;
+      max-width: 550px;
+      background: var(--card-bg);
+      border: 1px solid var(--primary);
+      border-radius: var(--border-radius);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      transform: scale(0.95);
+      transition: all 0.3s;
+      overflow: hidden;
+    }
+
+    .modal-backdrop.active .modal-box {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      padding: 20px 25px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 20px;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 25px;
+      max-height: 450px;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--border-radius);
+      outline: none;
+      font-size: 13px;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-footer {
+      padding: 20px 25px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      background: rgba(0,0,0,0.15);
+    }
+
+    /* --- HELPERS --- */
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: var(--card-bg);
+      border: 1px solid var(--primary);
+      border-radius: var(--border-radius);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      transform: translateY(150px);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 2000;
+    }
+
+    .toast.active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" onclick="window.location.reload()">
+        <i class="fa-solid fa-database"></i> AuraOil <span>DBConsole</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h4 class="section-title">Database Tables</h4>
+      <ul class="table-list" id="sidebar-tables-list">
+        <!-- Tables populated dynamically -->
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sync-status offline" id="sync-status">
+        <i class="fa-solid fa-circle"></i> LocalStorage Client Mode
+      </div>
+      <div>Active Connection: localhost</div>
+      <div style="cursor: pointer; text-decoration: underline;" onclick="window.location.href='index.html'">
+        <i class="fa-solid fa-store"></i> Return to Oil Store
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN COLUMN -->
+  <div class="main-content">
+    
+    <!-- TOP CONTROL BAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="table-display-title">
+        <i class="fa-solid fa-table"></i> Select a Table
+      </div>
+      <div style="display: flex; gap: 15px;">
+        <button class="btn-danger-outline" onclick="resetDatabase()">
+          <i class="fa-solid fa-rotate-left"></i> Reset DB Seeds
+        </button>
+        <button class="btn-action" onclick="openInsertModal()">
+          <i class="fa-solid fa-circle-plus"></i> Insert Record Row
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN GRID CONTAINER -->
+    <div class="grid-container">
+      
+      <!-- DATA CARD GRID -->
+      <div class="data-card">
+        <div class="table-wrapper">
+          <table class="data-table" id="db-visual-table">
+            <thead>
+              <tr id="table-header-row">
+                <th>Select a table from the sidebar to inspect records.</th>
+              </tr>
+            </thead>
+            <tbody id="table-body-rows">
+              <tr>
+                <td style="text-align: center; padding: 40px; color: var(--text-muted);">
+                  <i class="fa-solid fa-database" style="font-size: 28px; color: var(--primary); margin-bottom: 12px; display: block;"></i>
+                  Please select one of the database tables from the left sidebar navigation pane to explore the record schema and manage rows.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SQL TERMINAL PANEL -->
+      <div class="terminal-card">
+        <div class="terminal-header">
+          <div class="terminal-title">
+            <i class="fa-solid fa-terminal"></i> SQL Command Terminal Console
+          </div>
+          <button class="btn-action" style="padding: 6px 12px; font-size: 11px;" onclick="executeTerminalCommand()">
+            <i class="fa-solid fa-play"></i> Execute Query
+          </button>
+        </div>
+
+        <div class="terminal-editor-container">
+          <div class="terminal-gutter">
+            1<br>2<br>3
+          </div>
+          <textarea 
+            className="terminal-textarea" 
+            id="terminal-input"
+            class="terminal-textarea"
+            placeholder="SELECT * FROM products WHERE stock < 10;&#10;UPDATE products SET stock = 75 WHERE id = 1;&#10;DELETE FROM cart_items WHERE quantity > 10;"
+          ></textarea>
+        </div>
+
+        <div class="terminal-footer">
+          <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Supported queries: SELECT, UPDATE, DELETE, INSERT</span>
+          <button style="background: transparent; border: none; color: var(--text-muted); font-size: 11px; cursor: pointer; text-decoration: underline;" onclick="clearTerminalLogs()">
+            Clear Output Logs
+          </button>
+        </div>
+
+        <div class="terminal-output" id="terminal-logs">
+          <div class="output-line info">[i] Terminal ready. Enter SQL queries to run updates or searches against your local data storage.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DYNAMIC ROW INSERTION/EDIT MODAL -->
+  <div class="modal-backdrop" id="record-modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title-text">Edit Database Record</h3>
+        <button class="modal-close" onclick="closeRecordModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body" id="modal-form-fields">
+        <!-- Rendered dynamically matching fields -->
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-danger-outline" style="padding: 8px 16px;" onclick="closeRecordModal()">Cancel</button>
+        <button class="btn-action" onclick="saveRecordForm()">Save Record Row</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST POPUPS -->
+  <div class="toast" id="toast-popup">
+    <i class="fa-solid fa-circle-check" style="color: var(--success); font-size: 16px;" id="toast-icon"></i>
+    <span id="toast-message-text">Database operation completed successfully!</span>
+  </div>
+
+  <!-- CONTROLLER SCRIPT -->
+  <script>
+    let activeTable = null;
+    let editingId = null; // null if inserting, id value if editing
+
+    // Default tables seeds mirroring fallback
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: 'Premium Cold-Pressed Mustard Oil', price: 199.00, stock: 50, category: 'Mustard', volume_liters: 1.00, image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500' },
+      { id: 2, name: 'Organic Kachi Ghani Mustard Oil (5L)', price: 949.00, stock: 30, category: 'Mustard', volume_liters: 5.00, image_url: 'https://images.unsplash.com/photo-1547514701-42782101795e?w=500' },
+      { id: 3, name: 'Commercial Grade Mustard Oil Tin (15L)', price: 2799.00, stock: 15, category: 'Mustard', volume_liters: 15.00, image_url: 'https://images.unsplash.com/photo-1608686207856-001b95cf60ca?w=500' },
+      { id: 4, name: 'Extra Virgin Olive Oil (First Press)', price: 799.00, stock: 40, category: 'Olive', volume_liters: 1.00, image_url: 'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?w=500' },
+      { id: 5, name: 'Pure Olive Cooking Oil (Subtle)', price: 649.00, stock: 25, category: 'Olive', volume_liters: 1.00, image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500' },
+      { id: 6, name: 'Mediterranean Extra Virgin Olive Oil (5L)', price: 3799.00, stock: 10, category: 'Olive', volume_liters: 5.00, image_url: 'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?w=500' },
+      { id: 7, name: 'Pure Cold-Pressed Virgin Coconut Oil', price: 349.00, stock: 60, category: 'Coconut', volume_liters: 1.00, image_url: 'https://images.unsplash.com/photo-1622484211148-716598e04141?w=500' },
+      { id: 8, name: 'Traditional Wood-Pressed Coconut Oil (5L)', price: 1599.00, stock: 20, category: 'Coconut', volume_liters: 5.00, image_url: 'https://images.unsplash.com/photo-1547514701-42782101795e?w=500' },
+      { id: 9, name: 'Premium Refined Sunflower Cooking Oil', price: 159.00, stock: 100, category: 'Sunflower', volume_liters: 1.00, image_url: 'https://images.unsplash.com/photo-1589135799982-f728fa547071?w=500' },
+      { id: 10, name: 'Refined Sunflower Oil Smart Canister (5L)', price: 749.00, stock: 45, category: 'Sunflower', volume_liters: 5.00, image_url: 'https://images.unsplash.com/photo-1589135799982-f728fa547071?w=500' },
+      { id: 11, name: 'Wood-Pressed Organic Groundnut Oil', price: 289.00, stock: 35, category: 'Groundnut', volume_liters: 1.00, image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500' },
+      { id: 12, name: 'Pure Groundnut Oil Double-Filtered (5L)', price: 1299.00, stock: 25, category: 'Groundnut', volume_liters: 5.00, image_url: 'https://images.unsplash.com/photo-1547514701-42782101795e?w=500' }
+    ];
+
+    const DEFAULT_USERS = [
+      { id: 1, name: 'AuraOil Admin', email: 'admin@auraoil.com', password: 'admin', role: 'admin', created_at: new Date().toISOString() },
+      { id: 2, name: 'John Doe', email: 'buyer@gmail.com', password: 'buyer', role: 'buyer', created_at: new Date().toISOString() }
+    ];
+
+    // Initialize databases in LocalStorage
+    function initLocalStorage() {
+      if (!localStorage.getItem('ao_products')) {
+        localStorage.setItem('ao_products', JSON.stringify(DEFAULT_PRODUCTS));
+      }
+      if (!localStorage.getItem('ao_users')) {
+        localStorage.setItem('ao_users', JSON.stringify(DEFAULT_USERS));
+      }
+      if (!localStorage.getItem('ao_cart')) localStorage.setItem('ao_cart', JSON.stringify([]));
+      if (!localStorage.getItem('ao_orders')) localStorage.setItem('ao_orders', JSON.stringify([]));
+    }
+
+    window.onload = function() {
+      initLocalStorage();
+      probeServer();
+      populateSidebar();
+    };
+
+    // Check if API backend server is active
+    async function probeServer() {
+      const syncStatus = document.getElementById('sync-status');
+      try {
+        const res = await fetch('http://localhost:5000/api/health');
+        if (res.ok) {
+          syncStatus.className = 'sync-status online';
+          syncStatus.innerHTML = '<i class="fa-solid fa-circle"></i> Live Server Sync active';
+          showToast('Live PostgreSQL API server detected!', 'success');
+        }
+      } catch(e) {
+        // Stay offline client mode
+        syncStatus.className = 'sync-status offline';
+        syncStatus.innerHTML = '<i class="fa-solid fa-circle"></i> Client LocalStorage DB';
+      }
+    }
+
+    // Refresh Sidebar Items count
+    function populateSidebar() {
+      const tables = [
+        { name: 'users', key: 'ao_users', icon: 'fa-user' },
+        { name: 'products', key: 'ao_products', icon: 'fa-boxes-stacked' },
+        { name: 'cart_items', key: 'ao_cart', icon: 'fa-shopping-cart' },
+        { name: 'orders', key: 'ao_orders', icon: 'fa-receipt' }
+      ];
+
+      const list = document.getElementById('sidebar-tables-list');
+      list.innerHTML = '';
+
+      tables.forEach(t => {
+        const data = JSON.parse(localStorage.getItem(t.key)) || [];
+        const activeClass = activeTable === t.name ? 'active' : '';
+        
+        list.innerHTML += `
+          <li class="table-item ${activeClass}" onclick="selectTable('${t.name}')">
+            <span><i class="fa-solid ${t.icon}" style="margin-right: 8px;"></i> ${t.name}</span>
+            <span class="table-count">${data.length}</span>
+          </li>
+        `;
+      });
+    }
+
+    // Fetch Key for table
+    function getStorageKey(t) {
+      if (t === 'users') return 'ao_users';
+      if (t === 'products') return 'ao_products';
+      if (t === 'cart_items') return 'ao_cart';
+      if (t === 'orders') return 'ao_orders';
+      return null;
+    }
+
+    // Load table data visually
+    function selectTable(tableName) {
+      activeTable = tableName;
+      populateSidebar();
+
+      document.getElementById('table-display-title').innerHTML = `<i class="fa-solid fa-table"></i> Table: <span style="color:var(--primary);">${tableName}</span>`;
+      
+      const storageKey = getStorageKey(tableName);
+      const data = JSON.parse(localStorage.getItem(storageKey)) || [];
+
+      const headerRow = document.getElementById('table-header-row');
+      const bodyRows = document.getElementById('table-body-rows');
+      
+      headerRow.innerHTML = '';
+      bodyRows.innerHTML = '';
+
+      if (data.length === 0) {
+        headerRow.innerHTML = '<th>Table Columns</th>';
+        bodyRows.innerHTML = `
+          <tr>
+            <td style="text-align: center; padding: 30px; color: var(--text-muted);">
+              No records found in table "${tableName}". Use "Insert Record Row" to populate rows.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Gather keys/headers from first row
+      const firstRow = data[0];
+      const headers = Object.keys(firstRow);
+
+      // Render Table Headers
+      headers.forEach(h => {
+        headerRow.innerHTML += `<th>${h}</th>`;
+      });
+      headerRow.innerHTML += '<th style="text-align: right;">Actions</th>';
+
+      // Render Table Rows
+      data.forEach(row => {
+        let cellsHtml = '';
+        headers.forEach(h => {
+          const val = row[h];
+          if (h === 'id') {
+            cellsHtml += `<td class="cell-id">#${val}</td>`;
+          } else if (typeof val === 'object' && val !== null) {
+            cellsHtml += `<td class="cell-json" title='${JSON.stringify(val)}'>${JSON.stringify(val)}</td>`;
+          } else {
+            cellsHtml += `<td>${val}</td>`;
+          }
+        });
+
+        bodyRows.innerHTML += `
+          <tr>
+            ${cellsHtml}
+            <td>
+              <div class="row-actions" style="justify-content: flex-end;">
+                <button class="btn-row-action edit" onclick="openEditModal(${row.id})" title="Edit Row"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn-row-action delete" onclick="deleteRow(${row.id})" title="Delete Row"><i class="fa-solid fa-trash-can"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    // Add row modal
+    function openInsertModal() {
+      if (!activeTable) {
+        showToast('Please select a database table first.', 'warning');
+        return;
+      }
+      editingId = null;
+      document.getElementById('modal-title-text').innerText = `Insert Row in "${activeTable}"`;
+      
+      const storageKey = getStorageKey(activeTable);
+      const data = JSON.parse(localStorage.getItem(storageKey)) || [];
+      
+      let fieldsHtml = '';
+      if (data.length > 0) {
+        const headers = Object.keys(data[0]);
+        headers.forEach(h => {
+          if (h === 'id') return; // auto-generated
+          fieldsHtml += `
+            <div class="form-group">
+              <label for="form-f-${h}">${h}</label>
+              <input type="text" id="form-f-${h}" class="form-input" placeholder="Enter ${h} value">
+            </div>
+          `;
+        });
+      } else {
+        // Fallback fields matching tables
+        let columns = [];
+        if (activeTable === 'users') columns = ['name', 'email', 'password', 'role'];
+        if (activeTable === 'products') columns = ['name', 'price', 'stock', 'category', 'volume_liters', 'image_url'];
+        if (activeTable === 'cart_items') columns = ['user_id', 'product_id', 'quantity'];
+        if (activeTable === 'orders') columns = ['user_id', 'buyer_name', 'buyer_email', 'status', 'total_amount', 'shipping_address', 'payment_method'];
+
+        columns.forEach(h => {
+          fieldsHtml += `
+            <div class="form-group">
+              <label for="form-f-${h}">${h}</label>
+              <input type="text" id="form-f-${h}" class="form-input" placeholder="Enter ${h} value">
+            </div>
+          `;
+        });
+      }
+
+      document.getElementById('modal-form-fields').innerHTML = fieldsHtml;
+      document.getElementById('record-modal-backdrop').classList.add('active');
+    }
+
+    // Edit row modal
+    function openEditModal(id) {
+      editingId = id;
+      document.getElementById('modal-title-text').innerText = `Edit Record ID #${id} in "${activeTable}"`;
+      
+      const storageKey = getStorageKey(activeTable);
+      const data = JSON.parse(localStorage.getItem(storageKey)) || [];
+      const row = data.find(r => r.id === id);
+
+      if (!row) return;
+
+      let fieldsHtml = '';
+      Object.keys(row).forEach(h => {
+        if (h === 'id') return;
+        const val = typeof row[h] === 'object' ? JSON.stringify(row[h]) : row[h];
+        fieldsHtml += `
+          <div class="form-group">
+            <label for="form-f-${h}">${h}</label>
+            <input type="text" id="form-f-${h}" class="form-input" value='${val}'>
+          </div>
+        `;
+      });
+
+      document.getElementById('modal-form-fields').innerHTML = fieldsHtml;
+      document.getElementById('record-modal-backdrop').classList.add('active');
+    }
+
+    function closeRecordModal() {
+      document.getElementById('record-modal-backdrop').classList.remove('active');
+    }
+
+    // Save record modifications
+    function saveRecordForm() {
+      const storageKey = getStorageKey(activeTable);
+      const data = JSON.parse(localStorage.getItem(storageKey)) || [];
+
+      // Gather input values
+      const inputs = document.querySelectorAll('#modal-form-fields .form-input');
+      const rowObj = {};
+
+      inputs.forEach(input => {
+        const key = input.id.replace('form-f-', '');
+        let val = input.value;
+        
+        // Parse numerical numbers or complex objects safely
+        if (!isNaN(val) && val.trim() !== '') {
+          val = val.includes('.') ? parseFloat(val) : parseInt(val);
+        } else if (val.startsWith('{') || val.startsWith('[')) {
+          try {
+            val = JSON.parse(val);
+          } catch(e) {}
+        }
+        rowObj[key] = val;
+      });
+
+      if (editingId !== null) {
+        // Edit existing
+        const idx = data.findIndex(r => r.id === editingId);
+        if (idx !== -1) {
+          data[idx] = { ...data[idx], ...rowObj };
+          localStorage.setItem(storageKey, JSON.stringify(data));
+          showToast(`Successfully updated record #${editingId} in "${activeTable}"!`, 'success');
+        }
+      } else {
+        // Create new
+        const newId = data.length ? Math.max(...data.map(r => r.id)) + 1 : 1;
+        const newRecord = { id: newId, ...rowObj };
+        if (activeTable === 'users') newRecord.created_at = new Date().toISOString();
+        if (activeTable === 'orders') newRecord.created_at = new Date().toISOString();
+        
+        data.push(newRecord);
+        localStorage.setItem(storageKey, JSON.stringify(data));
+        showToast(`Successfully inserted new record row into "${activeTable}"!`, 'success');
+      }
+
+      closeRecordModal();
+      selectTable(activeTable);
+    }
+
+    // Delete single record row
+    function deleteRow(id) {
+      if (!confirm(`Are you absolutely sure you want to permanently delete record #${id} from "${activeTable}"?`)) return;
+
+      const storageKey = getStorageKey(activeTable);
+      let data = JSON.parse(localStorage.getItem(storageKey)) || [];
+      data = data.filter(r => r.id !== id);
+      localStorage.setItem(storageKey, JSON.stringify(data));
+
+      showToast(`Record #${id} deleted from "${activeTable}"!`, 'info');
+      selectTable(activeTable);
+    }
+
+    // Reset default mock databases seeds
+    function resetDatabase() {
+      if (!confirm('This will wipe all active changes (orders, customized stock) and restore original database seeds. Proceed?')) return;
+      
+      localStorage.setItem('ao_products', JSON.stringify(DEFAULT_PRODUCTS));
+      localStorage.setItem('ao_users', JSON.stringify(DEFAULT_USERS));
+      localStorage.setItem('ao_cart', JSON.stringify([]));
+      localStorage.setItem('ao_orders', JSON.stringify([]));
+
+      showToast('Local database restored to initial seed templates successfully!', 'success');
+      if (activeTable) selectTable(activeTable);
+    }
+
+    // Toast Popups Alert
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast-popup');
+      const text = document.getElementById('toast-message-text');
+      const icon = document.getElementById('toast-icon');
+
+      text.innerText = message;
+      
+      if (type === 'success') {
+        toast.style.borderColor = 'var(--success)';
+        icon.className = 'fa-solid fa-circle-check';
+        icon.style.color = 'var(--success)';
+      } else if (type === 'warning') {
+        toast.style.borderColor = 'var(--warning)';
+        icon.className = 'fa-solid fa-triangle-exclamation';
+        icon.style.color = 'var(--warning)';
+      } else {
+        toast.style.borderColor = 'var(--info)';
+        icon.className = 'fa-solid fa-circle-info';
+        icon.style.color = 'var(--info)';
+      }
+
+      toast.classList.add('active');
+      setTimeout(() => {
+        toast.classList.remove('active');
+      }, 3000);
+    }
+
+    // --- TERMINAL QUERY COMMAND PARSER ---
+    function clearTerminalLogs() {
+      document.getElementById('terminal-logs').innerHTML = '';
+    }
+
+    function addLogLine(text, type = 'info') {
+      const logs = document.getElementById('terminal-logs');
+      logs.innerHTML += `<div class="output-line ${type}">${text}</div>`;
+      logs.scrollTop = logs.scrollHeight;
+    }
+
+    function executeTerminalCommand() {
+      const input = document.getElementById('terminal-input').value.trim();
+      if (!input) return;
+
+      addLogLine(`sqlite> ${input}`, 'cmd');
+
+      // Super robust SQL Command Regex parsers!
+      const selectRegex = /^select\s+\*\s+from\s+(\w+)(?:\s+where\s+(.+))?/i;
+      const updateRegex = /^update\s+(\w+)\s+set\s+(.+?)(?:\s+where\s+(.+))?$/i;
+      const deleteRegex = /^delete\s+from\s+(\w+)(?:\s+where\s+(.+))?/i;
+
+      // Clean inputs
+      const stmt = input.replace(/;$/, '').trim();
+
+      // 1. SELECT Query Handler
+      if (selectRegex.test(stmt)) {
+        const matches = stmt.match(selectRegex);
+        const tbl = matches[1].toLowerCase();
+        const whereClause = matches[2];
+
+        const storageKey = getStorageKey(tbl);
+        if (!storageKey) {
+          addLogLine(`Error: Table "${tbl}" does not exist in schema.`, 'error');
+          return;
+        }
+
+        let data = JSON.parse(localStorage.getItem(storageKey)) || [];
+
+        // Apply basic filter
+        if (whereClause) {
+          try {
+            data = filterDataByClause(data, whereClause);
+          } catch(e) {
+            addLogLine(`SQL Syntax Error: Could not parse WHERE clause "${whereClause}".`, 'error');
+            return;
+          }
+        }
+
+        addLogLine(`[✓] Selected ${data.length} records from "${tbl}":`, 'success');
+        addLogLine(`<pre style="background:rgba(255,255,255,0.02); padding:10px; border-radius:4px; font-size:11px; margin-top:5px; color:#38bdf8;">${JSON.stringify(data, null, 2)}</pre>`, 'success');
+        
+        // Auto navigate table visually
+        selectTable(tbl);
+      }
+      
+      // 2. UPDATE Query Handler
+      else if (updateRegex.test(stmt)) {
+        const matches = stmt.match(updateRegex);
+        const tbl = matches[1].toLowerCase();
+        const setAssignments = matches[2];
+        const whereClause = matches[3];
+
+        const storageKey = getStorageKey(tbl);
+        if (!storageKey) {
+          addLogLine(`Error: Table "${tbl}" does not exist in schema.`, 'error');
+          return;
+        }
+
+        let data = JSON.parse(localStorage.getItem(storageKey)) || [];
+        let updateCount = 0;
+
+        // Parse key=value assignments
+        const assignments = {};
+        setAssignments.split(',').forEach(part => {
+          const [k, v] = part.split('=').map(s => s.trim());
+          let parsedVal = v.replace(/^['"]|['"]$/g, ''); // strip quotes
+          if (!isNaN(parsedVal) && parsedVal.trim() !== '') {
+            parsedVal = parsedVal.includes('.') ? parseFloat(parsedVal) : parseInt(parsedVal);
+          }
+          assignments[k] = parsedVal;
+        });
+
+        // Loop and apply updates
+        data = data.map(row => {
+          let matchesWhere = true;
+          if (whereClause) {
+            matchesWhere = evaluateWhereOnRow(row, whereClause);
+          }
+
+          if (matchesWhere) {
+            updateCount++;
+            return { ...row, ...assignments };
+          }
+          return row;
+        });
+
+        localStorage.setItem(storageKey, JSON.stringify(data));
+        addLogLine(`[✓] UPDATE successful! Modified ${updateCount} records in "${tbl}".`, 'success');
+        
+        // Auto navigate and sync
+        selectTable(tbl);
+      }
+
+      // 3. DELETE Query Handler
+      else if (deleteRegex.test(stmt)) {
+        const matches = stmt.match(deleteRegex);
+        const tbl = matches[1].toLowerCase();
+        const whereClause = matches[2];
+
+        const storageKey = getStorageKey(tbl);
+        if (!storageKey) {
+          addLogLine(`Error: Table "${tbl}" does not exist in schema.`, 'error');
+          return;
+        }
+
+        let data = JSON.parse(localStorage.getItem(storageKey)) || [];
+        const startLen = data.length;
+
+        if (whereClause) {
+          data = data.filter(row => !evaluateWhereOnRow(row, whereClause));
+        } else {
+          data = [];
+        }
+
+        const deleteCount = startLen - data.length;
+        localStorage.setItem(storageKey, JSON.stringify(data));
+        addLogLine(`[✓] DELETE successful! Removed ${deleteCount} records from "${tbl}".`, 'success');
+        
+        // Auto navigate and sync
+        selectTable(tbl);
+      }
+
+      // 4. Fallback Invalid commands
+      else {
+        addLogLine('Syntax Error: Unknown query command. Supported: "SELECT * FROM [table] WHERE [clause]", "UPDATE [table] SET [assignments] WHERE [clause]", "DELETE FROM [table] WHERE [clause]"', 'error');
+      }
+
+      document.getElementById('terminal-input').value = '';
+    }
+
+    // Helper functions for WHERE parsing
+    function filterDataByClause(data, whereClause) {
+      return data.filter(row => evaluateWhereOnRow(row, whereClause));
+    }
+
+    function evaluateWhereOnRow(row, whereClause) {
+      // Handles simple filters like id = 1, category = 'Mustard', stock < 10
+      const matches = whereClause.match(/(\w+)\s*(=|<|>|<=|>=)\s*(.+)/);
+      if (!matches) return true;
+
+      const field = matches[1].trim();
+      const operator = matches[2].trim();
+      let compareVal = matches[3].trim().replace(/^['"]|['"]$/g, '');
+
+      if (!isNaN(compareVal) && compareVal.trim() !== '') {
+        compareVal = compareVal.includes('.') ? parseFloat(compareVal) : parseInt(compareVal);
+      }
+
+      const rowVal = row[field];
+      if (rowVal === undefined) return false;
+
+      if (operator === '=') return rowVal == compareVal;
+      if (operator === '<') return rowVal < compareVal;
+      if (operator === '>') return rowVal > compareVal;
+      if (operator === '<=') return rowVal <= compareVal;
+      if (operator === '>=') return rowVal >= compareVal;
+      return false;
+    }
+  </script>
+</body>
+</html>

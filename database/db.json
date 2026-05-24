@@ -1,0 +1,157 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "AuraOil Admin",
+      "email": "admin@auraoil.com",
+      "password_hash": "$2a$10$Qz8H6H47.1QsknO.VvUpceNsz3bB0T5f12xN7tZtFqH.VptWc1H5q",
+      "role": "admin",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 2,
+      "name": "John Doe",
+      "email": "buyer@gmail.com",
+      "password_hash": "$2a$10$5N7eX1a7b8e/X8Q1Bf/6Oey.YV3h.cE9eC2e.FzX2c0v1q0v1q0v1",
+      "role": "buyer",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "Premium Cold-Pressed Mustard Oil",
+      "description": "100% pure, unrefined mustard oil extracted from high-quality mustard seeds using traditional wood-pressing methods. Retains natural aroma, pungency, and antioxidants. Perfect for traditional Indian cooking and pickles.",
+      "price": 199,
+      "stock": 50,
+      "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 1,
+      "category": "Mustard",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 2,
+      "name": "Organic Kachi Ghani Mustard Oil (5 Liters Can)",
+      "description": "Kachi Ghani cold-pressed mustard oil in a convenient 5L value pack. Extremely pungent, vitamin-enriched, and loaded with monounsaturated fatty acids (MUFA) for a healthy heart.",
+      "price": 949,
+      "stock": 30,
+      "image_url": "https://images.unsplash.com/photo-1547514701-42782101795e?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 5,
+      "category": "Mustard",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 3,
+      "name": "Commercial Grade Mustard Oil Tin (15 Liters)",
+      "description": "Heavy-duty 15-liter tin of premium pure mustard oil designed for large families, commercial kitchens, and festive preparations. Long shelf life and exceptional smoke point.",
+      "price": 2799,
+      "stock": 15,
+      "image_url": "https://images.unsplash.com/photo-1608686207856-001b95cf60ca?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 15,
+      "category": "Mustard",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 4,
+      "name": "Extra Virgin Olive Oil (First Cold Press)",
+      "description": "Imported extra virgin olive oil from sun-drenched Mediterranean olive groves. Rich in oleic acid, polyphenols, and complex fruity notes. Ideal for salad dressings, gourmet drizzles, and low-heat sautéing.",
+      "price": 799,
+      "stock": 40,
+      "image_url": "https://images.unsplash.com/photo-1471193945509-9ad0617afabf?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 1,
+      "category": "Olive",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 5,
+      "name": "Pure Olive Cooking Oil (Light & Subtle)",
+      "description": "Refined olive oil blended with virgin olive oil to create a high smoke point, neutral-taste cooking oil. Perfect for everyday frying, baking, and roasting without altering dish flavors.",
+      "price": 649,
+      "stock": 25,
+      "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 1,
+      "category": "Olive",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 6,
+      "name": "Mediterranean Extra Virgin Olive Oil Value Pack",
+      "description": "A magnificent 5-liter can of our finest extra virgin olive oil. Hand-picked estate olives cold pressed within 24 hours of harvest. Rich golden-green hue.",
+      "price": 3799,
+      "stock": 10,
+      "image_url": "https://images.unsplash.com/photo-1471193945509-9ad0617afabf?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 5,
+      "category": "Olive",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 7,
+      "name": "Pure Cold-Pressed Virgin Coconut Oil",
+      "description": "100% organic, raw, virgin coconut oil. Extracted from fresh, mature coconut meat without heat or chemical refining. Rich in medium-chain triglycerides (MCTs) and delightful fresh coconut fragrance.",
+      "price": 349,
+      "stock": 60,
+      "image_url": "https://images.unsplash.com/photo-1622484211148-716598e04141?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 1,
+      "category": "Coconut",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 8,
+      "name": "Traditional Wood-Pressed Coconut Oil (5 Liters)",
+      "description": "Traditional coconut oil wood-pressed from premium sun-dried copra. Highly heat-stable, perfect for South Indian culinary delicacies, hair care, and skin hydration.",
+      "price": 1599,
+      "stock": 20,
+      "image_url": "https://images.unsplash.com/photo-1547514701-42782101795e?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 5,
+      "category": "Coconut",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 9,
+      "name": "Premium Refined Sunflower Cooking Oil",
+      "description": "Light, healthy, and highly refined sunflower oil rich in Vitamin A, D, and E. Neutral taste and extremely high smoke point make it the supreme choice for deep frying and everyday stir-fries.",
+      "price": 159,
+      "stock": 100,
+      "image_url": "https://images.unsplash.com/photo-1589135799982-f728fa547071?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 1,
+      "category": "Sunflower",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 10,
+      "name": "Refined Sunflower Oil Smart Canister (5 Liters)",
+      "description": "Everyday value pack of refined sunflower oil. Packed in a sturdy, easy-pour canister. Keeps your cholesterol low and energy high.",
+      "price": 749,
+      "stock": 45,
+      "image_url": "https://images.unsplash.com/photo-1589135799982-f728fa547071?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 5,
+      "category": "Sunflower",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 11,
+      "name": "Wood-Pressed Organic Groundnut Oil",
+      "description": "Cold-pressed from premium, hand-selected local peanuts using traditional wooden ghani. Incredibly rich in nutty aroma, healthy fats, and natural Vitamin E. Excellent for frying and enhancing snack flavors.",
+      "price": 289,
+      "stock": 35,
+      "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 1,
+      "category": "Groundnut",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    },
+    {
+      "id": 12,
+      "name": "Pure Groundnut Oil Double-Filtered (5 Liters)",
+      "description": "Double-filtered groundnut oil designed for healthy everyday cooking. Free from chemical solvents, trans fats, and artificial additives. Premium 5-liter bottle.",
+      "price": 1299,
+      "stock": 25,
+      "image_url": "https://images.unsplash.com/photo-1547514701-42782101795e?w=500&auto=format&fit=crop&q=60",
+      "volume_liters": 5,
+      "category": "Groundnut",
+      "created_at": "2026-05-24T08:26:09.637Z"
+    }
+  ],
+  "cart_items": [],
+  "orders": [],
+  "order_items": []
+}
