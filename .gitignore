@@ -1,4 +1,3 @@
 run.sh
 test-env.js
-node-modules
-package-lock.json
+node_modules
